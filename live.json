@@ -1,10 +1,9 @@
 {
-  "updated_at": "2026-11-30T08:11:40Z",
+  "updated_at": "2026-11-30T08:11:44Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 211,
-    "started_at": "2026-11-30T08:11:40Z",
     "turns": 0
   },
   "round": {
@@ -1933,20 +1932,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.0
+    },
+    {
+      "date": "2026-11-30T08:11:40Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 1,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0211.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.0
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-11-20T02:17:40Z",
-      "kind": "error",
-      "text": "Session 184 ended with an error \u00b7 0 steps \u00b7 covered by Claude subscription ($0.00 API value)"
-    },
-    {
-      "t": "2026-11-20T11:31:26Z",
-      "kind": "start",
-      "text": "Session 185 started: Rug radar: live launch scoring"
-    },
     {
       "t": "2026-11-20T11:31:28Z",
       "kind": "think",
@@ -2336,6 +2334,16 @@
       "t": "2026-11-30T08:11:40Z",
       "kind": "start",
       "text": "Session 211 started: Rug radar: live launch scoring"
+    },
+    {
+      "t": "2026-11-30T08:11:42Z",
+      "kind": "think",
+      "text": "Your organization has disabled Claude subscription access for Claude Code \u00b7 Use an Anthropic API key instead, or ask your admin to enable access"
+    },
+    {
+      "t": "2026-11-30T08:11:44Z",
+      "kind": "error",
+      "text": "Session 211 ended with an error \u00b7 0 steps \u00b7 covered by Claude subscription ($0.00 API value)"
     }
   ],
   "schedule": {
