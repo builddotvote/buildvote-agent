@@ -1,10 +1,9 @@
 {
-  "updated_at": "2026-12-21T05:31:43Z",
+  "updated_at": "2026-12-21T05:31:47Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 257,
-    "started_at": "2026-12-21T05:31:43Z",
     "turns": 0
   },
   "round": {
@@ -2347,20 +2346,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.0
+    },
+    {
+      "date": "2026-12-21T05:31:43Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 1,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0257.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.0
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-12-10T09:31:29Z",
-      "kind": "error",
-      "text": "Session 230 ended with an error \u00b7 0 steps \u00b7 covered by Claude subscription ($0.00 API value)"
-    },
-    {
-      "t": "2026-12-11T05:49:27Z",
-      "kind": "start",
-      "text": "Session 231 started: Rug radar: live launch scoring"
-    },
     {
       "t": "2026-12-11T05:49:29Z",
       "kind": "think",
@@ -2750,6 +2748,16 @@
       "t": "2026-12-21T05:31:43Z",
       "kind": "start",
       "text": "Session 257 started: Rug radar: live launch scoring"
+    },
+    {
+      "t": "2026-12-21T05:31:45Z",
+      "kind": "think",
+      "text": "Claude Code can't use your Claude subscription, usually because your plan has ended or a payment is past due \u00b7 Pay or renew at https://claude.ai/settings/billing (if you just paid\u2026"
+    },
+    {
+      "t": "2026-12-21T05:31:47Z",
+      "kind": "error",
+      "text": "Session 257 ended with an error \u00b7 0 steps \u00b7 covered by Claude subscription ($0.00 API value)"
     }
   ],
   "schedule": {
