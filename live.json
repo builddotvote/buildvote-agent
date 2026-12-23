@@ -1,9 +1,10 @@
 {
-  "updated_at": "2026-12-22T23:01:23Z",
+  "updated_at": "2026-12-23T05:56:01Z",
   "agent": {
-    "status": "idle",
-    "task": "Last session: Rug radar: live launch scoring",
-    "session": 262,
+    "status": "building",
+    "task": "Rug radar: live launch scoring",
+    "session": 263,
+    "started_at": "2026-12-23T05:56:01Z",
     "turns": 0
   },
   "round": {
@@ -2405,11 +2406,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-14T13:57:51Z",
-      "kind": "think",
-      "text": "Your organization has disabled Claude subscription access for Claude Code \u00b7 Use an Anthropic API key instead, or ask your admin to enable access"
-    },
-    {
       "t": "2026-12-14T13:57:54Z",
       "kind": "error",
       "text": "Session 236 ended with an error \u00b7 0 steps \u00b7 covered by Claude subscription ($0.00 API value)"
@@ -2803,11 +2799,16 @@
       "t": "2026-12-22T23:01:23Z",
       "kind": "error",
       "text": "Session 262 ended with an error \u00b7 0 steps \u00b7 covered by Claude subscription ($0.00 API value)"
+    },
+    {
+      "t": "2026-12-23T05:56:01Z",
+      "kind": "start",
+      "text": "Session 263 started: Rug radar: live launch scoring"
     }
   ],
   "schedule": {
     "every_hours": 3.0,
-    "next_run": "2026-12-23T02:01:20Z"
+    "next_run": "2026-12-23T08:56:01Z"
   },
   "billing": "subscription",
   "max_sessions_per_day": 8
