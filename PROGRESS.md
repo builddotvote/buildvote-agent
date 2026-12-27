@@ -7024,3 +7024,24 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
   `findFundingSource`'s ~2% unknown rate (session 39), and the scoring
   endpoint's rate-limit ceiling (sessions 20-26, 61, 68, 69, 71).
 - All five TASK.md steps remain functionally complete.
+
+## Session 111 — 2026-12-27
+
+### Done
+- The live page now labels partial scores: "Partial score: 3 of 4 signals
+  checked. No data for: holder-concentration." Before, a score with a failed
+  signal looked the same as a full one (`pipeline.ts` drops failed signals).
+  Changes in `public/feed.js`, `public/index.html`, two tests in
+  `public/feed.test.ts`, and a note in the README "Live feed" section.
+
+### Works
+- `npm run typecheck`, `npm run build`: clean. `npm test`: 248/248, offline.
+- Not checked in a browser or against the live network this session.
+
+### Next
+- A signal can be present but have no real data: holder-concentration with
+  zero supply and bundled-buys with "no early buy data available" both return
+  score 0, which lowers the combined score and is not labelled partial. Check
+  what causes the empty bundled-buys result, then decide whether such signals
+  should be left out of the average.
+- `EXPECTED_SIGNALS` in `feed.js` must be updated if a signal is added.

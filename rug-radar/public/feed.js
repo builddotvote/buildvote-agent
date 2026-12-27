@@ -10,6 +10,20 @@ export function scoreClass(score) {
   return "low";
 }
 
+// The four signals the scorer combines (see src/scorer.ts). pipeline.ts drops
+// a signal whose data fetch failed, so the score only averages the rest.
+const EXPECTED_SIGNALS = ["deployer-history", "bundled-buys", "holder-concentration", "liquidity"];
+
+// Says so next to the number when the score is missing checks, so a partial
+// score doesn't read as a full one.
+function renderMissing(signals) {
+  const present = new Set(signals.map((s) => s.name));
+  const missing = EXPECTED_SIGNALS.filter((name) => !present.has(name));
+  if (missing.length === 0) return "";
+  const checked = EXPECTED_SIGNALS.length - missing.length;
+  return `<div class="partial">Partial score: ${checked} of ${EXPECTED_SIGNALS.length} signals checked. No data for: ${missing.join(", ")}.</div>`;
+}
+
 export function renderLaunch(launch) {
   const signalsHtml = launch.signals
     .map(
@@ -27,6 +41,7 @@ export function renderLaunch(launch) {
         <span class="mint">${launch.mint}</span>
         <span class="score ${scoreClass(launch.score)}">${launch.score}</span>
       </div>
+      ${renderMissing(launch.signals)}
       ${signalsHtml}
     </div>`;
 }

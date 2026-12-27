@@ -489,6 +489,10 @@ confirming the matching test fails, same discipline as prior sessions.
 
 ## Live feed
 
+**Partial scores are labelled.** A signal whose data fetch fails is left out and
+the score averages only the rest. The page then shows "Partial score: N of 4
+signals checked" and names the missing ones (`public/feed.js`).
+
 Two discovery paths feed the same pipeline:
 
 - **`src/wsDiscovery.ts`** (primary) — `LaunchWatcher` opens a websocket

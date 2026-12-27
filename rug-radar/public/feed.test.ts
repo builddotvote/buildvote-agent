@@ -49,3 +49,26 @@ test("renderLaunch: a launch with no signals renders without a signal block", ()
 
   assert.equal(html.includes("signal-name"), false);
 });
+
+const signal = (name: string) => ({ name, score: 0, reasons: [] });
+
+test("renderLaunch: flags a partial score and names the missing signals", () => {
+  const html = renderLaunch({
+    mint: "Mint4",
+    score: 0,
+    signals: [signal("deployer-history"), signal("liquidity")],
+  });
+
+  assert.match(html, /Partial score: 2 of 4 signals checked\./);
+  assert.match(html, /No data for: bundled-buys, holder-concentration\./);
+});
+
+test("renderLaunch: no partial notice when all four signals are present", () => {
+  const html = renderLaunch({
+    mint: "Mint5",
+    score: 0,
+    signals: ["deployer-history", "bundled-buys", "holder-concentration", "liquidity"].map(signal),
+  });
+
+  assert.equal(html.includes("Partial score"), false);
+});
