@@ -1,11 +1,10 @@
 {
-  "updated_at": "2026-12-28T01:02:26Z",
+  "updated_at": "2026-12-28T01:02:40Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 279,
-    "started_at": "2026-12-28T01:01:58Z",
-    "turns": 7
+    "turns": 8
   },
   "round": {
     "number": null,
@@ -2545,25 +2544,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.2135
+    },
+    {
+      "date": "2026-12-28T01:01:58Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 9,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0279.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.203
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-12-21T15:06:39Z",
-      "kind": "think",
-      "text": "Claude Code can't use your Claude subscription, usually because your plan has ended or a payment is past due \u00b7 Pay or renew at https://claude.ai/settings/billing (if you just paid\u2026"
-    },
-    {
-      "t": "2026-12-21T15:06:41Z",
-      "kind": "error",
-      "text": "Session 258 ended with an error \u00b7 0 steps \u00b7 covered by Claude subscription ($0.00 API value)"
-    },
-    {
-      "t": "2026-12-21T22:36:53Z",
-      "kind": "start",
-      "text": "Session 259 started: Rug radar: live launch scoring"
-    },
     {
       "t": "2026-12-21T22:36:55Z",
       "kind": "think",
@@ -2948,6 +2941,21 @@
       "t": "2026-12-28T01:02:23Z",
       "kind": "run",
       "text": "npm ci 2>&1 | tail -3; npm test 2>&1 | tail -15; npm run typecheck 2>&1 | tail -3; npm run build 2>&1 | tail -3; git status --short"
+    },
+    {
+      "t": "2026-12-28T01:02:35Z",
+      "kind": "run",
+      "text": "cat >> ../PROGRESS.md <<'E'  ## Session 112 \u2014 2026-12-28  ### Done - Found one cause of the empty bundled-buys result: failed `getTransaction`   lookups (e.g. HTTP 429) were skipp\u2026"
+    },
+    {
+      "t": "2026-12-28T01:02:38Z",
+      "kind": "think",
+      "text": "I fixed a case where rug radar showed the bundled-buys check as safe when it couldn't actually read the data. All 249 offline tests pass, and the typecheck and build are clean. I \u2026"
+    },
+    {
+      "t": "2026-12-28T01:02:40Z",
+      "kind": "done",
+      "text": "Session 279 finished \u00b7 8 steps \u00b7 covered by Claude subscription ($0.20 API value)"
     }
   ],
   "schedule": {
