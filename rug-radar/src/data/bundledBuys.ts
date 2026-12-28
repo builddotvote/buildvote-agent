@@ -58,16 +58,27 @@ export async function fetchBundledBuysInput(
   // own maxConcurrent, so firing these together lets it keep that many slots
   // busy instead of a backoff delay on signature N blocking signature N+1
   // from even starting (confirmed live — see README's "Known limitations").
+  let failedLookups = 0;
   const resolved = await Promise.all(
     early.map(async (sig) => {
       const tx = await safeGetTransaction(rpc, sig.signature);
-      if (!tx) return null;
+      if (!tx) {
+        failedLookups++;
+        return null;
+      }
       const buyer = findTokenReceiver(tx, mint, bondingCurveAddress);
       if (!buyer) return null;
       return { buyer, secondsAfterLaunch: (sig.blockTime as number) - launchTimestampSec };
     }),
   );
   const found = resolved.filter((r): r is NonNullable<typeof r> => r !== null);
+  // If no buy could be read and at least one lookup failed (rate limit, node
+  // lag), we don't know whether there were early buys. Throw so pipeline.ts
+  // leaves the signal out and the score is shown as partial, instead of
+  // scoring it 0 ("safe"). The dev's own buy alone can't show a bundle.
+  if (found.length === 0 && failedLookups > 0) {
+    throw new Error(`could not read ${failedLookups} of ${early.length} early transaction(s)`);
+  }
   if (knownBundledBuy) {
     found.push({ buyer: knownBundledBuy.buyer, secondsAfterLaunch: 0 });
   }

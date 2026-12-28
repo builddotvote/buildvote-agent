@@ -7045,3 +7045,27 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
   what causes the empty bundled-buys result, then decide whether such signals
   should be left out of the average.
 - `EXPECTED_SIGNALS` in `feed.js` must be updated if a signal is added.
+
+## Session 112 — 2026-12-28
+
+### Done
+- Found one cause of the empty bundled-buys result: failed `getTransaction`
+  lookups (e.g. HTTP 429) were skipped, so the signal scored 0 ("safe").
+  `src/data/bundledBuys.ts` now throws when no buy could be read and a lookup
+  failed, so the signal is dropped and the page labels the score partial.
+  The dev's own buy does not override this (one buy can't show a bundle).
+- Reason text for a real empty result is now "no early buys seen".
+- Added one test; updated one; README note.
+
+### Works
+- `npm test` 249/249 (offline), `npm run typecheck`, `npm run build`: clean.
+  Run `npm ci` in `rug-radar/` first on a fresh checkout.
+- Not checked against the live network.
+
+### Next
+- Same problem, not yet fixed: if only some early lookups fail, or funding
+  source lookups fail, bundled-buys can still score 0 on incomplete data.
+- If the 20-signature limit is filled entirely by transactions after the
+  5-minute window, early buys are missed (unlikely: scoring runs at launch).
+- Holder-concentration with zero supply still returns 0; it should probably
+  be dropped the same way.

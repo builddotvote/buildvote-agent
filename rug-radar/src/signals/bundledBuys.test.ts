@@ -10,7 +10,7 @@ function buy(buyer: string, fundedBy: string | null, secondsAfterLaunch: number)
 test("returns a zero score with a reason when there are no early buys", () => {
   const result = scoreBundledBuys({ earlyBuys: [] });
   assert.equal(result.score, 0);
-  assert.match(result.reasons[0], /no early buy data/);
+  assert.match(result.reasons[0], /no early buys seen/);
 });
 
 test("scores high risk when most early buyers share one funding source", () => {

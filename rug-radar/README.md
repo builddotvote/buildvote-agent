@@ -489,6 +489,9 @@ confirming the matching test fails, same discipline as prior sessions.
 
 ## Live feed
 
+**Unreadable early buys count as missing.** If no early buy can be read and a
+transaction lookup failed, bundled-buys is left out instead of scoring 0.
+
 **Partial scores are labelled.** A signal whose data fetch fails is left out and
 the score averages only the rest. The page then shows "Partial score: N of 4
 signals checked" and names the missing ones (`public/feed.js`).

@@ -313,3 +313,20 @@ test("still finds other early buyers alongside a known bundled buy", async () =>
   assert.ok(result.some((r) => r.buyer === "devBuyer" && r.secondsAfterLaunch === 0));
   assert.ok(result.some((r) => r.buyer === "buyerB"));
 });
+
+test("throws when early transactions can't be read, so the score is marked partial", async () => {
+  const rpc = {
+    getSignaturesForAddress: async (address: string) =>
+      address === CURVE ? [sig("create-sig", 1000), sig("buy-sig", 1050)] : [],
+    getTransaction: async (): Promise<ParsedTransaction> => {
+      throw new Error("HTTP 429");
+    },
+  };
+
+  await assert.rejects(
+    fetchBundledBuysInput(rpc, MINT, CURVE, 1000, {
+      knownBundledBuy: { buyer: "devBuyer", signature: "create-sig" },
+    }),
+    /could not read 1 of 1 early transaction/,
+  );
+});

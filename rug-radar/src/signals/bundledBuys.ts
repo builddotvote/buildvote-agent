@@ -27,7 +27,7 @@ export function scoreBundledBuys(input: BundledBuysInput): SignalResult {
     return {
       name: "bundled-buys",
       score: 0,
-      reasons: ["no early buy data available"],
+      reasons: ["no early buys seen"],
     };
   }
 
