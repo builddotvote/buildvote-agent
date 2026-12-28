@@ -497,6 +497,9 @@ confirming the matching test fails, same discipline as prior sessions.
 
 **Unreadable early buys count as missing.** If no early buy can be read and a
 transaction lookup failed, bundled-buys is left out instead of scoring 0.
+The same applies when the 20-transaction scan of the bonding curve does not
+reach back to the launch: the earliest buys were never read. A bundle that is
+found anyway is still reported, marked approximate.
 
 **Partial scores are labelled.** A signal whose data fetch fails is left out and
 the score averages only the rest. The page then shows "Partial score: N of 4

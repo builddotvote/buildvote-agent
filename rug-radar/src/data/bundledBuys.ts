@@ -19,6 +19,9 @@ export interface FetchBundledBuysOptions {
   // bonding curve account) and pays a second getTransaction call just to
   // re-derive a buyer address this process already knows for free.
   knownBundledBuy?: { buyer: string; signature: string };
+  // Signature of the create transaction. Nothing on the curve is older, so
+  // seeing it in the scan means the history was read all the way to launch.
+  createSignature?: string;
 }
 
 const DEFAULT_WINDOW_SECONDS = 300;
@@ -46,6 +49,13 @@ export async function fetchBundledBuysInput(
   const knownBundledBuy = options.knownBundledBuy;
 
   const signatures = await rpc.getSignaturesForAddress(bondingCurveAddress, signatureLimit);
+  // A full page that doesn't reach back to the launch means older transactions,
+  // possibly the earliest buys, were cut off by signatureLimit.
+  const oldest = signatures[signatures.length - 1];
+  const truncated =
+    signatures.length >= signatureLimit &&
+    !signatures.some((sig) => sig.signature === options.createSignature) &&
+    (oldest?.blockTime ?? launchTimestampSec) >= launchTimestampSec;
   const early = signatures.filter((sig) => {
     if (knownBundledBuy && sig.signature === knownBundledBuy.signature) return false;
     if (sig.blockTime === null) return false;
@@ -95,6 +105,7 @@ export async function fetchBundledBuysInput(
       secondsAfterLaunch: f.secondsAfterLaunch,
     })),
     failedLookups,
+    truncated,
     windowSeconds,
   };
 }

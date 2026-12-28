@@ -156,3 +156,10 @@ test("keeps a flagged bundle when lookups failed, and says it is approximate", (
   assert.equal(result.score, 90);
   assert.match(result.reasons[1], /approximate/);
 });
+
+test("drops a low score when the scan was truncated", () => {
+  assert.throws(
+    () => scoreBundledBuys({ earlyBuys: [], truncated: true }),
+    /did not reach back to the launch/,
+  );
+});

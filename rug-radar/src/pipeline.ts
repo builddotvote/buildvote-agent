@@ -64,6 +64,7 @@ export async function scoreLaunch(
           knownBundledBuy: launch.bundledBuy
             ? { buyer: launch.bundledBuy.user, signature: launch.signature }
             : undefined,
+          createSignature: launch.signature,
         },
       );
       return scoreBundledBuys(input);

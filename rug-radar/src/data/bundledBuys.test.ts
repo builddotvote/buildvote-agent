@@ -328,3 +328,28 @@ test("counts failed early and funding lookups", async () => {
   assert.equal(result.failedLookups, 2);
   assert.equal(result.earlyBuys[0].fundedBy, null);
 });
+
+test("marks the scan truncated when a full page does not reach the launch", async () => {
+  const run = async (signatures: SignatureInfo[], createSignature?: string) => {
+    const rpc = {
+      getSignaturesForAddress: async () => signatures,
+      getTransaction: async () => buyTx("buyer", "0", "0"),
+    };
+    const input = await fetchBundledBuysInput(rpc, MINT, CURVE, 1000, {
+      signatureLimit: 2,
+      createSignature,
+    });
+    return input.truncated;
+  };
+
+  // Full page, all after the window: every early buy was cut off.
+  assert.equal(await run([sig("c", 2000), sig("b", 1900)]), true);
+  // Full page inside the window that still does not include the launch.
+  assert.equal(await run([sig("c", 1010), sig("b", 1000)], "create"), true);
+  // Full page that includes the create transaction.
+  assert.equal(await run([sig("b", 1010), sig("create", 1000)], "create"), false);
+  // Full page reaching back before the launch.
+  assert.equal(await run([sig("b", 1010), sig("a", 999)]), false);
+  // Page not full: this is the whole history.
+  assert.equal(await run([sig("b", 2000)]), false);
+});

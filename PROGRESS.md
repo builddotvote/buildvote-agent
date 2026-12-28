@@ -7089,3 +7089,22 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
   many HTTP 429s on the public RPC, so it may be often.
 - If the 20-signature limit is filled by transactions after the 5-minute
   window, early buys are missed (unlikely: scoring runs at launch).
+
+## Session 281 — 2026-12-28
+
+### Done
+- Bundled-buys no longer reads as low risk when the 20-transaction scan of the
+  bonding curve stops before reaching the launch (earliest buys never read).
+  It is handled like a failed lookup: a score below 55 is dropped (page shows
+  partial), 55 or more is kept and marked approximate.
+  `src/data/bundledBuys.ts` returns `truncated`; `pipeline.ts` passes the
+  create signature. Two tests added, README note.
+
+### Works
+- `npm test` 254/254 (offline), `npm run typecheck`, `npm run build`: clean.
+- Not checked against the live network or in a browser.
+
+### Next
+- Measure live how often bundled-buys is now dropped (HTTP 429s and busy
+  launches with more than 20 transactions both cause it). If it is often,
+  consider paging further back with `before` for the scan.

@@ -15,6 +15,9 @@ export interface BundledBuysInput {
   // Transaction lookups that failed while collecting earlyBuys (early buys
   // themselves or their funding sources). Above 0 means the data has gaps.
   failedLookups?: number;
+  // True when the transaction scan stopped before reaching the launch, so the
+  // earliest buys were never read.
+  truncated?: boolean;
 }
 
 const DEFAULT_WINDOW_SECONDS = 300;
@@ -28,14 +31,17 @@ const FLAGGED_SCORE = 55;
 // in that case so pipeline.ts drops the signal and the score shows as partial.
 export function scoreBundledBuys(input: BundledBuysInput): SignalResult {
   const result = scoreEarlyBuys(input);
+  const gaps: string[] = [];
   const failed = input.failedLookups ?? 0;
-  if (failed === 0) return result;
+  if (failed > 0) gaps.push(`${failed} transaction lookup(s) failed`);
+  if (input.truncated) gaps.push("the scan did not reach back to the launch");
+  if (gaps.length === 0) return result;
   if (result.score < FLAGGED_SCORE) {
-    throw new Error(`incomplete early buy data: ${failed} transaction lookup(s) failed`);
+    throw new Error(`incomplete early buy data: ${gaps.join("; ")}`);
   }
   return {
     ...result,
-    reasons: [...result.reasons, `${failed} transaction lookup(s) failed, so the share is approximate`],
+    reasons: [...result.reasons, `${gaps.join("; ")}, so the share is approximate`],
   };
 }
 
