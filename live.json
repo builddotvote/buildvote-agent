@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-28T01:01:58Z",
+  "updated_at": "2026-12-28T01:02:26Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 279,
     "started_at": "2026-12-28T01:01:58Z",
-    "turns": 0
+    "turns": 7
   },
   "round": {
     "number": null,
@@ -2550,46 +2550,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-20T17:17:37Z",
-      "kind": "error",
-      "text": "Session 255 ended with an error \u00b7 0 steps \u00b7 covered by Claude subscription ($0.00 API value)"
-    },
-    {
-      "t": "2026-12-20T21:32:48Z",
-      "kind": "start",
-      "text": "Session 256 started: Rug radar: live launch scoring"
-    },
-    {
-      "t": "2026-12-20T21:32:50Z",
-      "kind": "think",
-      "text": "Claude Code can't use your Claude subscription, usually because your plan has ended or a payment is past due \u00b7 Pay or renew at https://claude.ai/settings/billing (if you just paid\u2026"
-    },
-    {
-      "t": "2026-12-20T21:32:52Z",
-      "kind": "error",
-      "text": "Session 256 ended with an error \u00b7 0 steps \u00b7 covered by Claude subscription ($0.00 API value)"
-    },
-    {
-      "t": "2026-12-21T05:31:43Z",
-      "kind": "start",
-      "text": "Session 257 started: Rug radar: live launch scoring"
-    },
-    {
-      "t": "2026-12-21T05:31:45Z",
-      "kind": "think",
-      "text": "Claude Code can't use your Claude subscription, usually because your plan has ended or a payment is past due \u00b7 Pay or renew at https://claude.ai/settings/billing (if you just paid\u2026"
-    },
-    {
-      "t": "2026-12-21T05:31:47Z",
-      "kind": "error",
-      "text": "Session 257 ended with an error \u00b7 0 steps \u00b7 covered by Claude subscription ($0.00 API value)"
-    },
-    {
-      "t": "2026-12-21T15:06:36Z",
-      "kind": "start",
-      "text": "Session 258 started: Rug radar: live launch scoring"
-    },
-    {
       "t": "2026-12-21T15:06:39Z",
       "kind": "think",
       "text": "Claude Code can't use your Claude subscription, usually because your plan has ended or a payment is past due \u00b7 Pay or renew at https://claude.ai/settings/billing (if you just paid\u2026"
@@ -2948,6 +2908,46 @@
       "t": "2026-12-28T01:01:58Z",
       "kind": "start",
       "text": "Session 279 started: Rug radar: live launch scoring"
+    },
+    {
+      "t": "2026-12-28T01:02:01Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; cat TASK.md; echo ----; cat PROGRESS.md; echo ----; git ls-files | head -80"
+    },
+    {
+      "t": "2026-12-28T01:02:02Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; wc -l PROGRESS.md; tail -120 PROGRESS.md; git ls-files | grep -v node_modules | wc -l; git ls-files rug-radar | grep -v fixtu\u2026"
+    },
+    {
+      "t": "2026-12-28T01:02:04Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar/src; cat signals/bundledBuys.ts signals/holderConcentration.ts signals/liquidity.ts signals/deployerHistory.ts score\u2026"
+    },
+    {
+      "t": "2026-12-28T01:02:05Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat src/data/bundledBuys.ts src/data/holderConcentration.ts src/rescore.ts src/holderRescore.ts public/feed.js; gre\u2026"
+    },
+    {
+      "t": "2026-12-28T01:02:09Z",
+      "kind": "run",
+      "text": "grep -n -B12 -A20 \"function safeGetTransaction\" src/rpc.ts; cat src/data/bundledBuys.test.ts; sed -n 1,30p src/signals/bundledBuys.test.ts; grep -n \"no early buy\\|partial\\|Partial\u2026"
+    },
+    {
+      "t": "2026-12-28T01:02:20Z",
+      "kind": "run",
+      "text": "python3 - <<'E' def sub(p,a,b):     s=open(p).read(); assert a in s,(p,a); open(p,'w').write(s.replace(a,b,1)) p='src/data/bundledBuys.ts' sub(p,'''  const found = resolved.filter\u2026"
+    },
+    {
+      "t": "2026-12-28T01:02:22Z",
+      "kind": "think",
+      "text": "Bundled-buys now drops out of the score when early buys can't be read, instead of scoring 0. Dependencies aren't installed in this fresh checkout, so I'm installing them and runni\u2026"
+    },
+    {
+      "t": "2026-12-28T01:02:23Z",
+      "kind": "run",
+      "text": "npm ci 2>&1 | tail -3; npm test 2>&1 | tail -15; npm run typecheck 2>&1 | tail -3; npm run build 2>&1 | tail -3; git status --short"
     }
   ],
   "schedule": {
