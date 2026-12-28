@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-28T11:21:08Z",
+  "updated_at": "2026-12-28T11:21:38Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 280,
     "started_at": "2026-12-28T11:20:40Z",
-    "turns": 5
+    "turns": 9
   },
   "round": {
     "number": null,
@@ -2559,36 +2559,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-22T16:42:50Z",
-      "kind": "think",
-      "text": "Claude Code can't use your Claude subscription, usually because your plan has ended or a payment is past due \u00b7 Pay or renew at https://claude.ai/settings/billing (if you just paid\u2026"
-    },
-    {
-      "t": "2026-12-22T16:42:52Z",
-      "kind": "error",
-      "text": "Session 261 ended with an error \u00b7 0 steps \u00b7 covered by Claude subscription ($0.00 API value)"
-    },
-    {
-      "t": "2026-12-22T23:01:20Z",
-      "kind": "start",
-      "text": "Session 262 started: Rug radar: live launch scoring"
-    },
-    {
-      "t": "2026-12-22T23:01:21Z",
-      "kind": "think",
-      "text": "Claude Code can't use your Claude subscription, usually because your plan has ended or a payment is past due \u00b7 Pay or renew at https://claude.ai/settings/billing (if you just paid\u2026"
-    },
-    {
-      "t": "2026-12-22T23:01:23Z",
-      "kind": "error",
-      "text": "Session 262 ended with an error \u00b7 0 steps \u00b7 covered by Claude subscription ($0.00 API value)"
-    },
-    {
-      "t": "2026-12-23T05:56:01Z",
-      "kind": "start",
-      "text": "Session 263 started: Rug radar: live launch scoring"
-    },
-    {
       "t": "2026-12-23T05:56:03Z",
       "kind": "think",
       "text": "Claude Code can't use your Claude subscription, usually because your plan has ended or a payment is past due \u00b7 Pay or renew at https://claude.ai/settings/billing (if you just paid\u2026"
@@ -2957,6 +2927,36 @@
       "t": "2026-12-28T11:21:08Z",
       "kind": "run",
       "text": "cat > /tmp/edit.py <<'EOF' import re def sub(p, a, b, c=1):     s=open(p).read(); assert s.count(a)==c,(p,a,s.count(a)); open(p,'w').write(s.replace(a,b)) p='src/data/bundledBuys.\u2026"
+    },
+    {
+      "t": "2026-12-28T11:21:11Z",
+      "kind": "think",
+      "text": "Adding tests for the new \"drop incomplete data\" rule, then running the checks and updating the README and PROGRESS.md."
+    },
+    {
+      "t": "2026-12-28T11:21:14Z",
+      "kind": "run",
+      "text": "cat > /tmp/edit.py <<'EOF' p='src/signals/holderConcentration.test.ts' s=open(p).read() a=s.index('test(\"returns a zero score with a reason when total supply is zero\"'); b=s.index\u2026"
+    },
+    {
+      "t": "2026-12-28T11:21:22Z",
+      "kind": "run",
+      "text": "cat public/feed.js; cat src/scorer.ts"
+    },
+    {
+      "t": "2026-12-28T11:21:23Z",
+      "kind": "think",
+      "text": "A launch with every signal dropped would still show a green \"0\", so I'll fix that on the page too."
+    },
+    {
+      "t": "2026-12-28T11:21:29Z",
+      "kind": "run",
+      "text": "cat > /tmp/edit.py <<'EOF' def sub(p,a,b):     s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b)) sub('public/feed.js','''        <span class=\"score $\u2026"
+    },
+    {
+      "t": "2026-12-28T11:21:35Z",
+      "kind": "run",
+      "text": "npm test 2>&1 | grep -A30 \"failing tests\" | head -40"
     }
   ],
   "schedule": {
