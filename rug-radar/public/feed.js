@@ -24,6 +24,12 @@ function renderMissing(signals) {
   return `<div class="partial">Partial score: ${checked} of ${EXPECTED_SIGNALS.length} signals checked. No data for: ${missing.join(", ")}.</div>`;
 }
 
+// With no signals at all the combined score is 0, which would look "safe".
+function renderScore(launch) {
+  if (launch.signals.length === 0) return `<span class="score unknown">?</span>`;
+  return `<span class="score ${scoreClass(launch.score)}">${launch.score}</span>`;
+}
+
 export function renderLaunch(launch) {
   const signalsHtml = launch.signals
     .map(
@@ -39,7 +45,7 @@ export function renderLaunch(launch) {
     <div class="launch">
       <div class="launch-header">
         <span class="mint">${launch.mint}</span>
-        <span class="score ${scoreClass(launch.score)}">${launch.score}</span>
+        ${renderScore(launch)}
       </div>
       ${renderMissing(launch.signals)}
       ${signalsHtml}

@@ -55,7 +55,7 @@ export async function scoreLaunch(
       return scoreDeployerHistory({ deployer: launch.deployer, priorLaunches });
     }),
     safeSignal("bundled-buys", async () => {
-      const earlyBuys = await fetchBundledBuysInput(
+      const input = await fetchBundledBuysInput(
         rpc,
         launch.mint,
         launch.bondingCurve,
@@ -66,7 +66,7 @@ export async function scoreLaunch(
             : undefined,
         },
       );
-      return scoreBundledBuys({ earlyBuys });
+      return scoreBundledBuys(input);
     }),
     safeSignal("holder-concentration", async () => {
       const input = await fetchHolderConcentrationInput(

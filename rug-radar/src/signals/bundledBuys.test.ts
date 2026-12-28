@@ -140,3 +140,19 @@ test("boundary: exactly 30% share counts as moderate risk", () => {
   assert.equal(result.score, 55);
   assert.match(result.reasons[0], /3 of 10 early buyers.*30-50%/);
 });
+
+test("throws on a low score when lookups failed", () => {
+  assert.throws(
+    () => scoreBundledBuys({ earlyBuys: [buy("buyerA", null, 10)], failedLookups: 1 }),
+    /incomplete early buy data/,
+  );
+});
+
+test("keeps a flagged bundle when lookups failed, and says it is approximate", () => {
+  const result = scoreBundledBuys({
+    earlyBuys: [buy("buyerA", "funder1", 10), buy("buyerB", "funder1", 20)],
+    failedLookups: 1,
+  });
+  assert.equal(result.score, 90);
+  assert.match(result.reasons[1], /approximate/);
+});

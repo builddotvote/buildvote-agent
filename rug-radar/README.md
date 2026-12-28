@@ -303,6 +303,12 @@ question open since session 34.
    existing "skips a sell" test used doesn't reproduce this, since nothing
    else's balance moved in that fixture); confirmed it fails pre-fix,
    `git stash` of the one-line fix included.
+   **Incomplete data (session 113).** If any early-buy or funding-source
+   transaction lookup fails, a result below 55 is dropped (the page shows the
+   score as partial) instead of being reported as low risk. A result of 55 or
+   more is kept, with a reason saying the share is approximate. Holder
+   concentration is likewise dropped when total supply is zero. If every signal
+   is dropped, the page shows "?" instead of 0.
 3. **Holder concentration** — top 10 holder share, excluding the bonding
    curve and known program accounts. **Built:** `src/signals/holderConcentration.ts`
    (pure scoring function) + `src/data/holderConcentration.ts` (gathers the

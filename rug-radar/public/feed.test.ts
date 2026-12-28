@@ -21,7 +21,7 @@ test("renderLaunch: includes the mint, score, and class for the score band", () 
   const html = renderLaunch({
     mint: "Mint1111111111111111111111111111111111111",
     score: 85,
-    signals: [],
+    signals: [{ name: "liquidity", score: 85, reasons: [] }],
   });
 
   assert.match(html, /Mint1111111111111111111111111111111111111/);
@@ -71,4 +71,9 @@ test("renderLaunch: no partial notice when all four signals are present", () => 
   });
 
   assert.equal(html.includes("Partial score"), false);
+});
+
+test("renderLaunch shows ? instead of 0 when no signal could be checked", () => {
+  const html = renderLaunch({ mint: "m", score: 0, signals: [] });
+  assert.match(html, /score unknown">\?</);
 });

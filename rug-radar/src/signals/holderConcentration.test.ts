@@ -65,10 +65,8 @@ test("only considers the top 10 remaining holders even if more are supplied", ()
   assert.match(result.reasons[0], /top 10/);
 });
 
-test("returns a zero score with a reason when total supply is zero", () => {
-  const result = scoreHolderConcentration(baseInput({ totalSupply: 0n }));
-  assert.equal(result.score, 0);
-  assert.match(result.reasons[0], /zero/);
+test("throws when total supply is zero, so the signal is dropped", () => {
+  assert.throws(() => scoreHolderConcentration(baseInput({ totalSupply: 0n })), /zero/);
 });
 
 test("boundary: exactly 50% share counts as high risk", () => {

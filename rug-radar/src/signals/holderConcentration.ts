@@ -19,11 +19,8 @@ const MODERATE_RISK_SHARE = 0.3;
 
 export function scoreHolderConcentration(input: HolderConcentrationInput): SignalResult {
   if (input.totalSupply <= 0n) {
-    return {
-      name: "holder-concentration",
-      score: 0,
-      reasons: ["total supply is zero or unknown, cannot assess concentration"],
-    };
+    // Not a 0 score: that would read as "safe". Throwing drops the signal.
+    throw new Error("total supply is zero or unknown, cannot assess concentration");
   }
 
   const excluded = new Set(input.excludedAddresses);

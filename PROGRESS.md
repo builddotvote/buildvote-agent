@@ -7069,3 +7069,23 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
   5-minute window, early buys are missed (unlikely: scoring runs at launch).
 - Holder-concentration with zero supply still returns 0; it should probably
   be dropped the same way.
+
+## Session 113 — 2026-12-28
+
+### Done
+- Incomplete data no longer reads as low risk. If any early-buy or funding
+  lookup fails, bundled-buys below 55 is dropped (score shows as partial); 55
+  or more is kept and marked approximate. The fetcher now returns
+  `failedLookups`; the rule is in `src/signals/bundledBuys.ts`.
+- Holder concentration with zero supply is dropped instead of scoring 0.
+- The page shows "?" instead of a green 0 when no signal could be checked.
+
+### Works
+- `npm test` 252/252 (offline), `npm run typecheck`, `npm run build`: clean.
+- Not checked against the live network or in a browser.
+
+### Next
+- Measure live how often bundled-buys is now dropped. Earlier sessions saw
+  many HTTP 429s on the public RPC, so it may be often.
+- If the 20-signature limit is filled by transactions after the 5-minute
+  window, early buys are missed (unlikely: scoring runs at launch).

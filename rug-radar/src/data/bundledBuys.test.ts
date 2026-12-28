@@ -140,10 +140,10 @@ test("finds a buyer and their funding source for an early buy", async () => {
   };
 
   const result = await fetchBundledBuysInput(rpc, MINT, CURVE, 1000, { windowSeconds: 300 });
-  assert.equal(result.length, 1);
-  assert.equal(result[0].buyer, "buyerA");
-  assert.equal(result[0].fundedBy, "funder1");
-  assert.equal(result[0].secondsAfterLaunch, 50);
+  assert.equal(result.earlyBuys.length, 1);
+  assert.equal(result.earlyBuys[0].buyer, "buyerA");
+  assert.equal(result.earlyBuys[0].fundedBy, "funder1");
+  assert.equal(result.earlyBuys[0].secondsAfterLaunch, 50);
 });
 
 test("ignores transactions outside the early window", async () => {
@@ -156,7 +156,7 @@ test("ignores transactions outside the early window", async () => {
   };
 
   const result = await fetchBundledBuysInput(rpc, MINT, CURVE, 1000, { windowSeconds: 300 });
-  assert.equal(result.length, 0);
+  assert.equal(result.earlyBuys.length, 0);
 });
 
 test("skips transactions with no increase in the tracked mint (e.g. a sell)", async () => {
@@ -169,7 +169,7 @@ test("skips transactions with no increase in the tracked mint (e.g. a sell)", as
   };
 
   const result = await fetchBundledBuysInput(rpc, MINT, CURVE, 1000, { windowSeconds: 300 });
-  assert.equal(result.length, 0);
+  assert.equal(result.earlyBuys.length, 0);
 });
 
 test("does not report the bonding curve itself as a buyer when a sell sends tokens back to it", async () => {
@@ -182,7 +182,7 @@ test("does not report the bonding curve itself as a buyer when a sell sends toke
   };
 
   const result = await fetchBundledBuysInput(rpc, MINT, CURVE, 1000, { windowSeconds: 300 });
-  assert.equal(result.length, 0);
+  assert.equal(result.earlyBuys.length, 0);
 });
 
 test("reports a null funding source when the buyer has no prior transactions", async () => {
@@ -197,8 +197,8 @@ test("reports a null funding source when the buyer has no prior transactions", a
   };
 
   const result = await fetchBundledBuysInput(rpc, MINT, CURVE, 1000, { windowSeconds: 300 });
-  assert.equal(result.length, 1);
-  assert.equal(result[0].fundedBy, null);
+  assert.equal(result.earlyBuys.length, 1);
+  assert.equal(result.earlyBuys[0].fundedBy, null);
 });
 
 test("finds the funding source when it's not the buyer's single oldest transaction", async () => {
@@ -231,8 +231,8 @@ test("finds the funding source when it's not the buyer's single oldest transacti
   };
 
   const result = await fetchBundledBuysInput(rpc, MINT, CURVE, 1000, { windowSeconds: 300 });
-  assert.equal(result.length, 1);
-  assert.equal(result[0].fundedBy, "funder1");
+  assert.equal(result.earlyBuys.length, 1);
+  assert.equal(result.earlyBuys[0].fundedBy, "funder1");
 });
 
 test("caches the funding-source lookup when the same buyer appears twice", async () => {
@@ -256,7 +256,7 @@ test("caches the funding-source lookup when the same buyer appears twice", async
   };
 
   const result = await fetchBundledBuysInput(rpc, MINT, CURVE, 1000, { windowSeconds: 300 });
-  assert.equal(result.length, 2);
+  assert.equal(result.earlyBuys.length, 2);
   assert.equal(fundingLookups, 1);
 });
 
@@ -286,10 +286,10 @@ test("uses the known bundled buy directly instead of re-fetching its transaction
   });
 
   assert.equal(createTxFetches, 0);
-  assert.equal(result.length, 1);
-  assert.equal(result[0].buyer, "devBuyer");
-  assert.equal(result[0].fundedBy, "funder1");
-  assert.equal(result[0].secondsAfterLaunch, 0);
+  assert.equal(result.earlyBuys.length, 1);
+  assert.equal(result.earlyBuys[0].buyer, "devBuyer");
+  assert.equal(result.earlyBuys[0].fundedBy, "funder1");
+  assert.equal(result.earlyBuys[0].secondsAfterLaunch, 0);
 });
 
 test("still finds other early buyers alongside a known bundled buy", async () => {
@@ -309,24 +309,22 @@ test("still finds other early buyers alongside a known bundled buy", async () =>
     knownBundledBuy: { buyer: "devBuyer", signature: "create-sig" },
   });
 
-  assert.equal(result.length, 2);
-  assert.ok(result.some((r) => r.buyer === "devBuyer" && r.secondsAfterLaunch === 0));
-  assert.ok(result.some((r) => r.buyer === "buyerB"));
+  assert.equal(result.earlyBuys.length, 2);
+  assert.ok(result.earlyBuys.some((r) => r.buyer === "devBuyer" && r.secondsAfterLaunch === 0));
+  assert.ok(result.earlyBuys.some((r) => r.buyer === "buyerB"));
 });
 
-test("throws when early transactions can't be read, so the score is marked partial", async () => {
+test("counts failed early and funding lookups", async () => {
   const rpc = {
     getSignaturesForAddress: async (address: string) =>
-      address === CURVE ? [sig("create-sig", 1000), sig("buy-sig", 1050)] : [],
-    getTransaction: async (): Promise<ParsedTransaction> => {
+      address === CURVE ? [sig("buy-sig", 1050), sig("lost-sig", 1060)] : [sig("funding-sig", 900)],
+    getTransaction: async (signature: string): Promise<ParsedTransaction> => {
+      if (signature === "buy-sig") return buyTx("buyerA", "0", "1000");
       throw new Error("HTTP 429");
     },
   };
 
-  await assert.rejects(
-    fetchBundledBuysInput(rpc, MINT, CURVE, 1000, {
-      knownBundledBuy: { buyer: "devBuyer", signature: "create-sig" },
-    }),
-    /could not read 1 of 1 early transaction/,
-  );
+  const result = await fetchBundledBuysInput(rpc, MINT, CURVE, 1000);
+  assert.equal(result.failedLookups, 2);
+  assert.equal(result.earlyBuys[0].fundedBy, null);
 });

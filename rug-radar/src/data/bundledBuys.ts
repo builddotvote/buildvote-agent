@@ -1,6 +1,6 @@
 import { safeGetTransaction } from "../rpc.js";
 import type { ParsedTransaction, SolanaRpcClient } from "../rpc.js";
-import type { EarlyBuy } from "../signals/bundledBuys.js";
+import type { BundledBuysInput } from "../signals/bundledBuys.js";
 
 type BuysFetcher = Pick<SolanaRpcClient, "getSignaturesForAddress" | "getTransaction">;
 
@@ -40,7 +40,7 @@ export async function fetchBundledBuysInput(
   bondingCurveAddress: string,
   launchTimestampSec: number,
   options: FetchBundledBuysOptions = {},
-): Promise<EarlyBuy[]> {
+): Promise<BundledBuysInput> {
   const windowSeconds = options.windowSeconds ?? DEFAULT_WINDOW_SECONDS;
   const signatureLimit = options.signatureLimit ?? DEFAULT_SIGNATURE_LIMIT;
   const knownBundledBuy = options.knownBundledBuy;
@@ -72,13 +72,6 @@ export async function fetchBundledBuysInput(
     }),
   );
   const found = resolved.filter((r): r is NonNullable<typeof r> => r !== null);
-  // If no buy could be read and at least one lookup failed (rate limit, node
-  // lag), we don't know whether there were early buys. Throw so pipeline.ts
-  // leaves the signal out and the score is shown as partial, instead of
-  // scoring it 0 ("safe"). The dev's own buy alone can't show a bundle.
-  if (found.length === 0 && failedLookups > 0) {
-    throw new Error(`could not read ${failedLookups} of ${early.length} early transaction(s)`);
-  }
   if (knownBundledBuy) {
     found.push({ buyer: knownBundledBuy.buyer, secondsAfterLaunch: 0 });
   }
@@ -90,16 +83,20 @@ export async function fetchBundledBuysInput(
   const fundingEntries = await Promise.all(
     uniqueBuyers.map(async (buyer): Promise<[string, string | null]> => [
       buyer,
-      await findFundingSource(rpc, buyer, signatureLimit),
+      await findFundingSource(rpc, buyer, signatureLimit, () => failedLookups++),
     ]),
   );
   const fundingMap = new Map(fundingEntries);
 
-  return found.map((f) => ({
-    buyer: f.buyer,
-    fundedBy: fundingMap.get(f.buyer) ?? null,
-    secondsAfterLaunch: f.secondsAfterLaunch,
-  }));
+  return {
+    earlyBuys: found.map((f) => ({
+      buyer: f.buyer,
+      fundedBy: fundingMap.get(f.buyer) ?? null,
+      secondsAfterLaunch: f.secondsAfterLaunch,
+    })),
+    failedLookups,
+    windowSeconds,
+  };
 }
 
 // The buyer is whichever owner's balance of `mint` went up in this
@@ -146,6 +143,7 @@ async function findFundingSource(
   rpc: BuysFetcher,
   buyer: string,
   signatureLimit: number,
+  onFailedLookup: () => void,
 ): Promise<string | null> {
   const signatures = await rpc.getSignaturesForAddress(buyer, signatureLimit);
   if (signatures.length === 0) return null;
@@ -154,7 +152,10 @@ async function findFundingSource(
   // forward so the earliest funding event wins over a later, unrelated one.
   for (let i = signatures.length - 1; i >= 0; i--) {
     const tx = await safeGetTransaction(rpc, signatures[i].signature);
-    if (!tx) continue;
+    if (!tx) {
+      onFailedLookup();
+      continue;
+    }
     const sender = findSolSender(tx, buyer);
     if (sender) return sender;
   }

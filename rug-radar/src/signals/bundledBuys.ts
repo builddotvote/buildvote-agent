@@ -12,14 +12,34 @@ export interface BundledBuysInput {
   earlyBuys: EarlyBuy[];
   // Only buys within this many seconds of launch count as "early". Default 5 minutes.
   windowSeconds?: number;
+  // Transaction lookups that failed while collecting earlyBuys (early buys
+  // themselves or their funding sources). Above 0 means the data has gaps.
+  failedLookups?: number;
 }
 
 const DEFAULT_WINDOW_SECONDS = 300;
 const HIGH_RISK_SHARE = 0.5;
 const MODERATE_RISK_SHARE = 0.3;
 const MIN_BUNDLE_SIZE = 2;
+const FLAGGED_SCORE = 55;
 
+// With gaps in the data a bundle that was found is still worth reporting, but
+// a low score could just mean the evidence is in what we couldn't read. Throw
+// in that case so pipeline.ts drops the signal and the score shows as partial.
 export function scoreBundledBuys(input: BundledBuysInput): SignalResult {
+  const result = scoreEarlyBuys(input);
+  const failed = input.failedLookups ?? 0;
+  if (failed === 0) return result;
+  if (result.score < FLAGGED_SCORE) {
+    throw new Error(`incomplete early buy data: ${failed} transaction lookup(s) failed`);
+  }
+  return {
+    ...result,
+    reasons: [...result.reasons, `${failed} transaction lookup(s) failed, so the share is approximate`],
+  };
+}
+
+function scoreEarlyBuys(input: BundledBuysInput): SignalResult {
   const windowSeconds = input.windowSeconds ?? DEFAULT_WINDOW_SECONDS;
   const early = input.earlyBuys.filter((b) => b.secondsAfterLaunch <= windowSeconds);
 
