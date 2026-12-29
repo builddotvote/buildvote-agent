@@ -7152,3 +7152,26 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
   bundled-buys can need up to 20 lookups per buyer. Measure lookups and time
   per signal, then cap them (e.g. fewer funding lookups per buyer, or a lookup
   budget per launch that marks the result incomplete).
+
+## Session 284 — 2026-12-29
+
+### Done
+- Capped the bundled-buys funding search at 3 transactions per buyer (was 20),
+  so one launch needs at most 80 lookups for this signal (was 420). A search
+  that stops early counts as incomplete data: a score below 55 is dropped, 55
+  or more is marked approximate. Three tests, README.
+
+### Works
+- `npm test` 261/261 (offline), `npm run typecheck`, `npm run build`: clean
+  (needs `npm ci` first on a fresh runner).
+- Live run, about 7 minutes (public endpoints, with the cap): 5 launches in
+  the feed (4 in session 283), bundled-buys present on 4, 158 launches skipped
+  as "too many pending scores", no `getTransaction` failures, no drops from
+  the new cap, holder-concentration failed 7 times (HTTP 429).
+
+### Next
+- Throughput is still low; the live run does not show a real gain from the cap
+  (sample too small). All scoring lookups share one `getTransaction` per 2s,
+  including up to 25 for deployer history and 20 for early buys per launch.
+  Count calls per signal, then try sending scoring `getTransaction` calls to
+  the discovery RPC (check its rate limit first).

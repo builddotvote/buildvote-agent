@@ -6,10 +6,11 @@ type BuysFetcher = Pick<SolanaRpcClient, "getSignaturesForAddress" | "getTransac
 
 export interface FetchBundledBuysOptions {
   windowSeconds?: number;
-  // How many of the earliest in-window bonding-curve transactions to read, and
-  // how many of each buyer's own oldest transactions to search for their
-  // funding source.
+  // How many of the earliest in-window bonding-curve transactions to read.
   signatureLimit?: number;
+  // How many of each buyer's own oldest transactions to read while looking for
+  // their funding source.
+  fundingLookupLimit?: number;
   // How many signatures to list for the bonding curve (looking for the launch)
   // and for each buyer (looking for their first transactions).
   // One RPC call whatever the size, so it defaults to the RPC maximum.
@@ -40,6 +41,10 @@ const DEFAULT_WINDOW_SECONDS = 300;
 // 40 made for deployer-history's retroactive scan.
 const DEFAULT_SIGNATURE_LIMIT = 20;
 const DEFAULT_SCAN_LIMIT = 1000;
+// A wallet can't send anything before it has SOL, so its funding is almost
+// always in its first transaction. A deeper search cost up to 20 lookups per
+// buyer (400 per launch) on a lane paced at one getTransaction per 2s.
+const DEFAULT_FUNDING_LOOKUP_LIMIT = 3;
 
 export async function fetchBundledBuysInput(
   rpc: BuysFetcher,
@@ -51,6 +56,7 @@ export async function fetchBundledBuysInput(
   const windowSeconds = options.windowSeconds ?? DEFAULT_WINDOW_SECONDS;
   const signatureLimit = options.signatureLimit ?? DEFAULT_SIGNATURE_LIMIT;
   const scanLimit = options.scanLimit ?? DEFAULT_SCAN_LIMIT;
+  const fundingLookupLimit = options.fundingLookupLimit ?? DEFAULT_FUNDING_LOOKUP_LIMIT;
   const knownBundledBuy = options.knownBundledBuy;
 
   const signatures = await rpc.getSignaturesForAddress(bondingCurveAddress, scanLimit);
@@ -100,10 +106,18 @@ export async function fetchBundledBuysInput(
   // instead of per-occurrence — same dedup intent as the old fundingCache,
   // just resolved as one parallel batch rather than built up sequentially.
   const uniqueBuyers = [...new Set(found.map((f) => f.buyer))];
+  let cutShortFundingSearches = 0;
   const fundingEntries = await Promise.all(
     uniqueBuyers.map(async (buyer): Promise<[string, string | null]> => [
       buyer,
-      await findFundingSource(rpc, buyer, signatureLimit, scanLimit, () => failedLookups++),
+      await findFundingSource(
+        rpc,
+        buyer,
+        fundingLookupLimit,
+        scanLimit,
+        () => failedLookups++,
+        () => cutShortFundingSearches++,
+      ),
     ]),
   );
   const fundingMap = new Map(fundingEntries);
@@ -117,6 +131,7 @@ export async function fetchBundledBuysInput(
     failedLookups,
     truncated,
     unreadTransactions,
+    cutShortFundingSearches,
     windowSeconds,
   };
 }
@@ -148,7 +163,7 @@ function findTokenReceiver(
   return null;
 }
 
-// Walk the buyer's oldest transactions (at most signatureLimit of them) oldest
+// Walk the buyer's oldest transactions (at most lookupLimit of them) oldest
 // to newest, and return who sent them SOL in the first one that actually
 // funded them — a rough proxy for "who funded this wallet".
 //
@@ -160,22 +175,24 @@ function findTokenReceiver(
 // confirmed live (session 39) that the wallet's oldest visible transaction is
 // often not a funding transfer at all (e.g. a failed tx, or other activity
 // that happens to be older than the real funding event but still within
-// signatureLimit) while a real funding transfer sits a few signatures later.
+// lookupLimit) while a real funding transfer sits a few signatures later.
 // Checking only the oldest signature was the majority cause of "unknown"
-// funding sources measured in session 37 — not signatureLimit being too
+// funding sources measured in session 37 — not the limit being too
 // small, a real logic bug. Stops at the first match, so the common case (a
 // freshly-created wallet funded then immediately used) still costs one call.
 async function findFundingSource(
   rpc: BuysFetcher,
   buyer: string,
-  signatureLimit: number,
+  lookupLimit: number,
   scanLimit: number,
   onFailedLookup: () => void,
+  onCutShort: () => void,
 ): Promise<string | null> {
   const history = await rpc.getSignaturesForAddress(buyer, scanLimit);
   if (history.length >= scanLimit) return null;
   // A failed transaction transfers nothing.
-  const signatures = history.filter((s) => s.err === null).slice(-signatureLimit);
+  const successful = history.filter((s) => s.err === null);
+  const signatures = successful.slice(-lookupLimit);
 
   // getSignaturesForAddress returns newest-first; walk from the end (oldest)
   // forward so the earliest funding event wins over a later, unrelated one.
@@ -188,6 +205,7 @@ async function findFundingSource(
     const sender = findSolSender(tx, buyer);
     if (sender) return sender;
   }
+  if (successful.length > signatures.length) onCutShort();
   return null;
 }
 

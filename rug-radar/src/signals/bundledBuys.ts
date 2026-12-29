@@ -20,6 +20,9 @@ export interface BundledBuysInput {
   truncated?: boolean;
   // Transactions inside the window that were listed but not read (read cap).
   unreadTransactions?: number;
+  // Buyers with no funding source found before the lookup cap, although they
+  // had more transactions.
+  cutShortFundingSearches?: number;
 }
 
 const DEFAULT_WINDOW_SECONDS = 300;
@@ -39,6 +42,8 @@ export function scoreBundledBuys(input: BundledBuysInput): SignalResult {
   if (input.truncated) gaps.push("the scan did not reach back to the launch");
   const unread = input.unreadTransactions ?? 0;
   if (unread > 0) gaps.push(`${unread} later early transaction(s) not read`);
+  const cutShort = input.cutShortFundingSearches ?? 0;
+  if (cutShort > 0) gaps.push(`funding search stopped early for ${cutShort} buyer(s)`);
   if (gaps.length === 0) return result;
   if (result.score < FLAGGED_SCORE) {
     throw new Error(`incomplete early buy data: ${gaps.join("; ")}`);

@@ -304,8 +304,11 @@ question open since session 34.
    else's balance moved in that fixture); confirmed it fails pre-fix,
    `git stash` of the one-line fix included.
    **Funder lookup (session 283).** Up to 1000 of each buyer's signatures are
-   listed (one RPC call) and the 20 oldest successful ones are read. A full
-   list means the wallet's start was cut off, so its funder is unknown.
+   listed (one RPC call) and at most the 3 oldest successful ones are read
+   (session 284; it was 20), stopping at the first that shows incoming SOL. A
+   full list means the wallet's start was cut off, so its funder is unknown.
+   If no funder is found and the buyer has more transactions, the data counts
+   as incomplete (see below).
    Before this, only the newest 20 were listed, and a later incoming transfer
    could be taken for the funding.
    **Incomplete data (session 113).** If any early-buy or funding-source

@@ -170,3 +170,10 @@ test("drops a low score when early transactions were left unread", () => {
     /3 later early transaction\(s\) not read/,
   );
 });
+
+test("a cut-short funding search drops a low score instead of reading as low risk", () => {
+  assert.throws(
+    () => scoreBundledBuys({ earlyBuys: [], cutShortFundingSearches: 2 }),
+    /funding search stopped early for 2 buyer/,
+  );
+});

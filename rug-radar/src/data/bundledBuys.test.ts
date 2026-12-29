@@ -419,3 +419,36 @@ test("reports an unknown funder when the buyer's history is cut off", async () =
   assert.equal(result.failedLookups, 0);
   assert.deepEqual(read, ["buy-sig"]);
 });
+
+// One buyer with five transactions; "f5" is the newest, "f1" the oldest.
+function cappedFundingRpc(fundingSignature: string, lookups: string[]) {
+  return {
+    getSignaturesForAddress: async (address: string) =>
+      address === CURVE
+        ? [sig("buy-sig", 1050)]
+        : ["f5", "f4", "f3", "f2", "f1"].map((s) => sig(s, 900)),
+    getTransaction: async (signature: string) => {
+      if (signature === "buy-sig") return buyTx("buyerA", "0", "1000");
+      lookups.push(signature);
+      return signature === fundingSignature
+        ? fundingTx("buyerA", "funder1", 2_000_000_000)
+        : buyTx("buyerA", "0", "1");
+    },
+  };
+}
+
+test("reads at most three transactions per buyer and reports the search as cut short", async () => {
+  const lookups: string[] = [];
+  const result = await fetchBundledBuysInput(cappedFundingRpc("f4", lookups), MINT, CURVE, 1000);
+  assert.deepEqual(lookups, ["f1", "f2", "f3"]);
+  assert.equal(result.earlyBuys[0].fundedBy, null);
+  assert.equal(result.cutShortFundingSearches, 1);
+});
+
+test("stops at the funding transfer and reports nothing cut short", async () => {
+  const lookups: string[] = [];
+  const result = await fetchBundledBuysInput(cappedFundingRpc("f1", lookups), MINT, CURVE, 1000);
+  assert.deepEqual(lookups, ["f1"]);
+  assert.equal(result.earlyBuys[0].fundedBy, "funder1");
+  assert.equal(result.cutShortFundingSearches, 0);
+});
