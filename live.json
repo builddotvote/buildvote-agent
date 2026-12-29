@@ -1,11 +1,10 @@
 {
-  "updated_at": "2026-12-29T23:39:58Z",
+  "updated_at": "2026-12-29T23:40:09Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 284,
-    "started_at": "2026-12-29T23:32:15Z",
-    "turns": 9
+    "turns": 11
   },
   "round": {
     "number": null,
@@ -2590,30 +2589,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.2687
+    },
+    {
+      "date": "2026-12-29T23:32:15Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 12,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0284.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.3022
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-12-27T19:42:50Z",
-      "kind": "run",
-      "text": "cd rug-radar/src && cat scorer.ts signals/holderConcentration.ts signals/liquidity.ts signals/deployerHistory.ts signals/bundledBuys.ts pipeline.ts feed.ts; tail -60 ../README.md;\u2026"
-    },
-    {
-      "t": "2026-12-27T19:43:00Z",
-      "kind": "run",
-      "text": "cat src/scorer.ts src/signals/{holderConcentration,liquidity,deployerHistory,bundledBuys}.ts src/pipeline.ts src/feed.ts src/types.ts; cat public/feed.test.ts"
-    },
-    {
-      "t": "2026-12-27T19:43:11Z",
-      "kind": "run",
-      "text": "python3 - <<'E' def sub(p,a,b):     s=open(p).read(); assert a in s,(p,a); open(p,'w').write(s.replace(a,b,1)) sub('public/feed.js','export function renderLaunch(launch) {\\n','''/\u2026"
-    },
-    {
-      "t": "2026-12-27T19:43:23Z",
-      "kind": "run",
-      "text": "python3 - <<'E' p='README.md'; s=open(p).read() s=s.replace('## Live feed\\n\\n','''## Live feed  **Partial scores are labelled.** A signal whose data fetch fails is left out and th\u2026"
-    },
     {
       "t": "2026-12-27T19:43:26Z",
       "kind": "run",
@@ -2993,6 +2981,26 @@
       "t": "2026-12-29T23:32:57Z",
       "kind": "run",
       "text": "python3 -I - <<'EOF' s=open('README.md').read() a=\"\"\"   listed (one RPC call) and the 20 oldest successful ones are read. A full    list means the wallet's start was cut off, so i\u2026"
+    },
+    {
+      "t": "2026-12-29T23:40:00Z",
+      "kind": "run",
+      "text": "python3 -I -c \" import json;L=json.load(open('/tmp/feed.json'))['launches'] print(len(L), sum(any(s['name']=='bundled-buys' for s in l['signals']) for l in L)) for l in L:   for s\u2026"
+    },
+    {
+      "t": "2026-12-29T23:40:04Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent && cat >> PROGRESS.md <<'EOF' - Live run, about 7 minutes (public endpoints, with the cap): 5 launches in   the feed (4 in ses\u2026"
+    },
+    {
+      "t": "2026-12-29T23:40:07Z",
+      "kind": "think",
+      "text": "I capped the bundled-buys funding search at 3 transactions per buyer (it was 20). This signal now needs at most 80 `getTransaction` lookups per launch, down from 420. If a search \u2026"
+    },
+    {
+      "t": "2026-12-29T23:40:09Z",
+      "kind": "done",
+      "text": "Session 284 finished \u00b7 11 steps \u00b7 covered by Claude subscription ($0.30 API value)"
     }
   ],
   "schedule": {
