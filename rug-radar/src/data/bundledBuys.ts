@@ -6,11 +6,15 @@ type BuysFetcher = Pick<SolanaRpcClient, "getSignaturesForAddress" | "getTransac
 
 export interface FetchBundledBuysOptions {
   windowSeconds?: number;
-  // How many recent signatures to scan, both for the bonding curve and for
-  // each buyer's own history when looking for their funding source. A real
+  // How many of the earliest in-window bonding-curve transactions to read, and
+  // how many signatures of each buyer's own history to search for their
+  // funding source. A real
   // wallet's true first-ever transaction could be older than this limit —
   // in that case the funding source is reported as unknown rather than wrong.
   signatureLimit?: number;
+  // How many bonding-curve signatures to list when looking for the launch.
+  // One RPC call whatever the size, so it defaults to the RPC maximum.
+  scanLimit?: number;
   // The dev's own bundled buy, already decoded from the create transaction
   // (see discovery.ts's DiscoveredLaunch.bundledBuy) at no extra RPC cost.
   // When set, its signature is excluded from the bonding-curve scan below
@@ -36,6 +40,7 @@ const DEFAULT_WINDOW_SECONDS = 300;
 // launch throws at an already-saturated endpoint, the same tradeoff session
 // 40 made for deployer-history's retroactive scan.
 const DEFAULT_SIGNATURE_LIMIT = 20;
+const DEFAULT_SCAN_LIMIT = 1000;
 
 export async function fetchBundledBuysInput(
   rpc: BuysFetcher,
@@ -46,22 +51,28 @@ export async function fetchBundledBuysInput(
 ): Promise<BundledBuysInput> {
   const windowSeconds = options.windowSeconds ?? DEFAULT_WINDOW_SECONDS;
   const signatureLimit = options.signatureLimit ?? DEFAULT_SIGNATURE_LIMIT;
+  const scanLimit = options.scanLimit ?? DEFAULT_SCAN_LIMIT;
   const knownBundledBuy = options.knownBundledBuy;
 
-  const signatures = await rpc.getSignaturesForAddress(bondingCurveAddress, signatureLimit);
+  const signatures = await rpc.getSignaturesForAddress(bondingCurveAddress, scanLimit);
   // A full page that doesn't reach back to the launch means older transactions,
-  // possibly the earliest buys, were cut off by signatureLimit.
+  // possibly the earliest buys, were cut off by scanLimit.
   const oldest = signatures[signatures.length - 1];
   const truncated =
-    signatures.length >= signatureLimit &&
+    signatures.length >= scanLimit &&
     !signatures.some((sig) => sig.signature === options.createSignature) &&
     (oldest?.blockTime ?? launchTimestampSec) >= launchTimestampSec;
-  const early = signatures.filter((sig) => {
+  const inWindow = signatures.filter((sig) => {
+    // A failed transaction moves no tokens, so it isn't worth a lookup.
+    if (sig.err !== null) return false;
     if (knownBundledBuy && sig.signature === knownBundledBuy.signature) return false;
     if (sig.blockTime === null) return false;
     const delta = sig.blockTime - launchTimestampSec;
     return delta >= 0 && delta <= windowSeconds;
   });
+  // Newest-first, so the end of the list holds the earliest buys.
+  const early = inWindow.slice(-signatureLimit);
+  const unreadTransactions = inWindow.length - early.length;
 
   // Resolve every early signature's transaction concurrently rather than one
   // at a time: the RPC client (rpc.ts) already caps in-flight requests at its
@@ -106,6 +117,7 @@ export async function fetchBundledBuysInput(
     })),
     failedLookups,
     truncated,
+    unreadTransactions,
     windowSeconds,
   };
 }

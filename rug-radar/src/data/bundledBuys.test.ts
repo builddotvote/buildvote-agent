@@ -336,7 +336,7 @@ test("marks the scan truncated when a full page does not reach the launch", asyn
       getTransaction: async () => buyTx("buyer", "0", "0"),
     };
     const input = await fetchBundledBuysInput(rpc, MINT, CURVE, 1000, {
-      signatureLimit: 2,
+      scanLimit: 2,
       createSignature,
     });
     return input.truncated;
@@ -352,4 +352,30 @@ test("marks the scan truncated when a full page does not reach the launch", asyn
   assert.equal(await run([sig("b", 1010), sig("a", 999)]), false);
   // Page not full: this is the whole history.
   assert.equal(await run([sig("b", 2000)]), false);
+});
+
+test("reads the earliest successful transactions when later ones fill the history", async () => {
+  const read: string[] = [];
+  const rpc = {
+    // Newest-first: trades after the window, then early ones, one of them failed.
+    getSignaturesForAddress: async (address: string) =>
+      address === CURVE
+        ? [
+            sig("late", 5000),
+            sig("third", 1030),
+            sig("second", 1020),
+            { ...sig("failed", 1015), err: { InstructionError: [0, "Custom"] } },
+            sig("first", 1010),
+          ]
+        : [],
+    getTransaction: async (signature: string) => {
+      read.push(signature);
+      return buyTx(signature, "0", "1000");
+    },
+  };
+
+  const result = await fetchBundledBuysInput(rpc, MINT, CURVE, 1000, { signatureLimit: 2 });
+  assert.deepEqual(read.sort(), ["first", "second"]);
+  assert.equal(result.unreadTransactions, 1);
+  assert.equal(result.truncated, false);
 });

@@ -163,3 +163,10 @@ test("drops a low score when the scan was truncated", () => {
     /did not reach back to the launch/,
   );
 });
+
+test("drops a low score when early transactions were left unread", () => {
+  assert.throws(
+    () => scoreBundledBuys({ earlyBuys: [], unreadTransactions: 3 }),
+    /3 later early transaction\(s\) not read/,
+  );
+});

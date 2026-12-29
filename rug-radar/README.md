@@ -497,9 +497,11 @@ confirming the matching test fails, same discipline as prior sessions.
 
 **Unreadable early buys count as missing.** If no early buy can be read and a
 transaction lookup failed, bundled-buys is left out instead of scoring 0.
-The same applies when the 20-transaction scan of the bonding curve does not
-reach back to the launch: the earliest buys were never read. A bundle that is
-found anyway is still reported, marked approximate.
+The bonding curve scan lists up to 1000 signatures (one RPC call) and reads
+the 20 earliest successful ones in the first 5 minutes. If later early
+transactions are left unread, or 1000 signatures do not reach back to the
+launch, a low score is dropped the same way. A bundle that is found anyway is
+still reported, marked approximate.
 
 **Partial scores are labelled.** A signal whose data fetch fails is left out and
 the score averages only the rest. The page then shows "Partial score: N of 4
@@ -727,7 +729,7 @@ doesn't fix.
   real load, but throughput is low and holder-concentration is frequently
   missing from the direct call (recovered via rescore when it can be).
 - **Call volume per launch is bounded but not eliminated.** `deployerHistory`
-  and `bundledBuys`' retroactive/window scans (`signatureLimit: 25` and `20`
+  and `bundledBuys`' transaction reads (`signatureLimit: 25` and `20`
   respectively, both lowered from higher defaults) are real
   recall-vs-call-volume tradeoffs — `deployerIndex.ts`'s live-built
   `deployer -> prior mints` index covers most of the recall lost by

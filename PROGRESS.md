@@ -7108,3 +7108,23 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
 - Measure live how often bundled-buys is now dropped (HTTP 429s and busy
   launches with more than 20 transactions both cause it). If it is often,
   consider paging further back with `before` for the scan.
+
+## Session 282 — 2026-12-29
+
+### Done
+- Bundled-buys no longer loses the earliest buys when later trades fill the
+  history. The bonding curve scan now lists up to 1000 signatures (still one
+  RPC call) and reads the 20 earliest successful ones in the 5-minute window.
+- Failed transactions are skipped (no lookup spent on them).
+- If later early transactions are left unread, a score below 55 is dropped
+  (page shows partial) and 55 or more is marked approximate.
+- Two tests added, one updated, README updated.
+
+### Works
+- `npm test` 256/256 (offline), `npm run typecheck`, `npm run build`: clean.
+- Not checked against the live network or in a browser.
+
+### Next
+- Measure live how often bundled-buys is dropped. Launches with more than 20
+  successful transactions in the first 5 minutes are dropped unless a bundle
+  is found, so this depends on how soon after launch scoring runs.

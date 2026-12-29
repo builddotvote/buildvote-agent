@@ -18,6 +18,8 @@ export interface BundledBuysInput {
   // True when the transaction scan stopped before reaching the launch, so the
   // earliest buys were never read.
   truncated?: boolean;
+  // Transactions inside the window that were listed but not read (read cap).
+  unreadTransactions?: number;
 }
 
 const DEFAULT_WINDOW_SECONDS = 300;
@@ -35,6 +37,8 @@ export function scoreBundledBuys(input: BundledBuysInput): SignalResult {
   const failed = input.failedLookups ?? 0;
   if (failed > 0) gaps.push(`${failed} transaction lookup(s) failed`);
   if (input.truncated) gaps.push("the scan did not reach back to the launch");
+  const unread = input.unreadTransactions ?? 0;
+  if (unread > 0) gaps.push(`${unread} later early transaction(s) not read`);
   if (gaps.length === 0) return result;
   if (result.score < FLAGGED_SCORE) {
     throw new Error(`incomplete early buy data: ${gaps.join("; ")}`);
