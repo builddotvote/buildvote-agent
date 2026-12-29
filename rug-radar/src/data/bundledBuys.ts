@@ -7,12 +7,11 @@ type BuysFetcher = Pick<SolanaRpcClient, "getSignaturesForAddress" | "getTransac
 export interface FetchBundledBuysOptions {
   windowSeconds?: number;
   // How many of the earliest in-window bonding-curve transactions to read, and
-  // how many signatures of each buyer's own history to search for their
-  // funding source. A real
-  // wallet's true first-ever transaction could be older than this limit —
-  // in that case the funding source is reported as unknown rather than wrong.
+  // how many of each buyer's own oldest transactions to search for their
+  // funding source.
   signatureLimit?: number;
-  // How many bonding-curve signatures to list when looking for the launch.
+  // How many signatures to list for the bonding curve (looking for the launch)
+  // and for each buyer (looking for their first transactions).
   // One RPC call whatever the size, so it defaults to the RPC maximum.
   scanLimit?: number;
   // The dev's own bundled buy, already decoded from the create transaction
@@ -104,7 +103,7 @@ export async function fetchBundledBuysInput(
   const fundingEntries = await Promise.all(
     uniqueBuyers.map(async (buyer): Promise<[string, string | null]> => [
       buyer,
-      await findFundingSource(rpc, buyer, signatureLimit, () => failedLookups++),
+      await findFundingSource(rpc, buyer, signatureLimit, scanLimit, () => failedLookups++),
     ]),
   );
   const fundingMap = new Map(fundingEntries);
@@ -149,11 +148,15 @@ function findTokenReceiver(
   return null;
 }
 
-// Walk the buyer's known transaction history (within signatureLimit) oldest
+// Walk the buyer's oldest transactions (at most signatureLimit of them) oldest
 // to newest, and return who sent them SOL in the first one that actually
 // funded them — a rough proxy for "who funded this wallet".
 //
-// Checks every signature in the window, not just the single oldest one:
+// A wallet whose history fills the whole listing is reported as unknown: its
+// first transactions were cut off, and a later incoming transfer (e.g. sale
+// proceeds) is not who funded it.
+//
+// Checks several signatures, not just the single oldest one:
 // confirmed live (session 39) that the wallet's oldest visible transaction is
 // often not a funding transfer at all (e.g. a failed tx, or other activity
 // that happens to be older than the real funding event but still within
@@ -166,10 +169,13 @@ async function findFundingSource(
   rpc: BuysFetcher,
   buyer: string,
   signatureLimit: number,
+  scanLimit: number,
   onFailedLookup: () => void,
 ): Promise<string | null> {
-  const signatures = await rpc.getSignaturesForAddress(buyer, signatureLimit);
-  if (signatures.length === 0) return null;
+  const history = await rpc.getSignaturesForAddress(buyer, scanLimit);
+  if (history.length >= scanLimit) return null;
+  // A failed transaction transfers nothing.
+  const signatures = history.filter((s) => s.err === null).slice(-signatureLimit);
 
   // getSignaturesForAddress returns newest-first; walk from the end (oldest)
   // forward so the earliest funding event wins over a later, unrelated one.

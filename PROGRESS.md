@@ -7128,3 +7128,27 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
 - Measure live how often bundled-buys is dropped. Launches with more than 20
   successful transactions in the first 5 minutes are dropped unless a bundle
   is found, so this depends on how soon after launch scoring runs.
+
+## Session 283 — 2026-12-29
+
+### Done
+- Fixed a wrong-funder bug in bundled-buys: it listed only a buyer's newest 20
+  signatures, so for an older wallet a later incoming transfer (e.g. sale
+  proceeds) could be reported as the funding, and could even form a false
+  bundle. It now lists up to 1000 (one call) and reads the 20 oldest successful
+  ones. A full list means unknown funder, with no lookups. Two tests, README.
+- Measured live for 7 minutes (public endpoints, before this fix): 4 launches
+  reached the feed, bundled-buys was dropped for 0 of them (sample too small
+  for a rate), 234 launches were skipped as "too many pending scores", and
+  holder-concentration's direct call failed 7 times.
+
+### Works
+- `npm test` 258/258 (offline), `npm run typecheck`, `npm run build`: clean.
+- The fix itself is not checked against the live network.
+
+### Next
+- Scoring throughput is the main problem: very few launches finish. Likely
+  cause (not yet measured): `getTransaction` is paced at one per 2s, and
+  bundled-buys can need up to 20 lookups per buyer. Measure lookups and time
+  per signal, then cap them (e.g. fewer funding lookups per buyer, or a lookup
+  budget per launch that marks the result incomplete).

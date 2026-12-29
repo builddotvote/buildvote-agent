@@ -303,6 +303,11 @@ question open since session 34.
    existing "skips a sell" test used doesn't reproduce this, since nothing
    else's balance moved in that fixture); confirmed it fails pre-fix,
    `git stash` of the one-line fix included.
+   **Funder lookup (session 283).** Up to 1000 of each buyer's signatures are
+   listed (one RPC call) and the 20 oldest successful ones are read. A full
+   list means the wallet's start was cut off, so its funder is unknown.
+   Before this, only the newest 20 were listed, and a later incoming transfer
+   could be taken for the funding.
    **Incomplete data (session 113).** If any early-buy or funding-source
    transaction lookup fails, a result below 55 is dropped (the page shows the
    score as partial) instead of being reported as low risk. A result of 55 or
@@ -745,8 +750,8 @@ doesn't fix.
   (`src/wsDiscovery.ts`) is push-based and doesn't have this problem.
 - **`findFundingSource` (`src/data/bundledBuys.ts`) has a small residual
   "unknown" rate (~2%, live-measured)** for early buyers whose funding
-  transaction genuinely doesn't appear within `signatureLimit: 50`
-  signatures. An earlier, larger miss rate (33%) was a real bug — the
+  transaction genuinely doesn't appear within the signatures searched
+  (measured before session 283 changed which ones are searched). An earlier, larger miss rate (33%) was a real bug — the
   function checked only the buyer's oldest visible signature instead of
   walking forward to find the actual funding transfer — fixed, with a
   regression test (`bundledBuys.test.ts`) confirming it fails pre-fix and

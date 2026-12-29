@@ -379,3 +379,43 @@ test("reads the earliest successful transactions when later ones fill the histor
   assert.equal(result.unreadTransactions, 1);
   assert.equal(result.truncated, false);
 });
+
+test("looks for the funder in the buyer's oldest transactions, not the newest", async () => {
+  const read: string[] = [];
+  const rpc = {
+    getSignaturesForAddress: async (address: string, limit?: number) => {
+      if (address === CURVE) return [sig("buy-sig", 1050)];
+      // Newest-first: a later incoming transfer, then the original funding.
+      return [sig("proceeds-sig", 950), sig("funding-sig", 900)].slice(0, limit);
+    },
+    getTransaction: async (signature: string) => {
+      read.push(signature);
+      if (signature === "buy-sig") return buyTx("buyerA", "0", "1000");
+      if (signature === "proceeds-sig") return fundingTx("buyerA", "someone-else", 1_000);
+      return fundingTx("buyerA", "funder1", 2_000_000_000);
+    },
+  };
+
+  const result = await fetchBundledBuysInput(rpc, MINT, CURVE, 1000, { signatureLimit: 1 });
+  assert.equal(result.earlyBuys[0].fundedBy, "funder1");
+  assert.ok(!read.includes("proceeds-sig"));
+});
+
+test("reports an unknown funder when the buyer's history is cut off", async () => {
+  const read: string[] = [];
+  const rpc = {
+    getSignaturesForAddress: async (address: string) =>
+      address === CURVE ? [sig("buy-sig", 1050)] : [sig("b", 950), sig("a", 900)],
+    getTransaction: async (signature: string) => {
+      read.push(signature);
+      return signature === "buy-sig"
+        ? buyTx("buyerA", "0", "1000")
+        : fundingTx("buyerA", "someone-else", 1_000);
+    },
+  };
+
+  const result = await fetchBundledBuysInput(rpc, MINT, CURVE, 1000, { scanLimit: 2 });
+  assert.equal(result.earlyBuys[0].fundedBy, null);
+  assert.equal(result.failedLookups, 0);
+  assert.deepEqual(read, ["buy-sig"]);
+});
