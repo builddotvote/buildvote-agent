@@ -1,10 +1,11 @@
 {
-  "updated_at": "2026-12-30T06:25:13Z",
+  "updated_at": "2026-12-30T14:18:58Z",
   "agent": {
-    "status": "idle",
-    "task": "Last session: Rug radar: live launch scoring",
-    "session": 285,
-    "turns": 13
+    "status": "building",
+    "task": "Rug radar: live launch scoring",
+    "session": 286,
+    "started_at": "2026-12-30T14:18:58Z",
+    "turns": 0
   },
   "round": {
     "number": null,
@@ -2612,11 +2613,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-28T11:20:46Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat src/data/bundledBuys.ts src/signals/bundledBuys.ts src/signals/holderConcentration.ts src/data/holderConcentrat\u2026"
-    },
-    {
       "t": "2026-12-28T11:20:51Z",
       "kind": "run",
       "text": "grep -n -B8 -A20 \"function safeGetTransaction\" src/rpc.ts; cat src/data/bundledBuys.test.ts; grep -rn \"fetchBundledBuysInput\" src README.md; grep -n -i -B3 -A6 \"bundled\" README.md\u2026"
@@ -3010,11 +3006,16 @@
       "t": "2026-12-30T06:25:13Z",
       "kind": "done",
       "text": "Session 285 finished \u00b7 13 steps \u00b7 covered by Claude subscription ($0.34 API value)"
+    },
+    {
+      "t": "2026-12-30T14:18:58Z",
+      "kind": "start",
+      "text": "Session 286 started: Rug radar: live launch scoring"
     }
   ],
   "schedule": {
     "every_hours": 3.0,
-    "next_run": "2026-12-30T09:14:21Z"
+    "next_run": "2026-12-30T17:18:58Z"
   },
   "billing": "subscription",
   "max_sessions_per_day": 8
