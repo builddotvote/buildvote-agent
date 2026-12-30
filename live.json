@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-30T14:18:58Z",
+  "updated_at": "2026-12-30T14:19:26Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 286,
     "started_at": "2026-12-30T14:18:58Z",
-    "turns": 0
+    "turns": 6
   },
   "round": {
     "number": null,
@@ -2613,41 +2613,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-28T11:20:51Z",
-      "kind": "run",
-      "text": "grep -n -B8 -A20 \"function safeGetTransaction\" src/rpc.ts; cat src/data/bundledBuys.test.ts; grep -rn \"fetchBundledBuysInput\" src README.md; grep -n -i -B3 -A6 \"bundled\" README.md\u2026"
-    },
-    {
-      "t": "2026-12-28T11:21:08Z",
-      "kind": "run",
-      "text": "cat > /tmp/edit.py <<'EOF' import re def sub(p, a, b, c=1):     s=open(p).read(); assert s.count(a)==c,(p,a,s.count(a)); open(p,'w').write(s.replace(a,b)) p='src/data/bundledBuys.\u2026"
-    },
-    {
-      "t": "2026-12-28T11:21:11Z",
-      "kind": "think",
-      "text": "Adding tests for the new \"drop incomplete data\" rule, then running the checks and updating the README and PROGRESS.md."
-    },
-    {
-      "t": "2026-12-28T11:21:14Z",
-      "kind": "run",
-      "text": "cat > /tmp/edit.py <<'EOF' p='src/signals/holderConcentration.test.ts' s=open(p).read() a=s.index('test(\"returns a zero score with a reason when total supply is zero\"'); b=s.index\u2026"
-    },
-    {
-      "t": "2026-12-28T11:21:22Z",
-      "kind": "run",
-      "text": "cat public/feed.js; cat src/scorer.ts"
-    },
-    {
-      "t": "2026-12-28T11:21:23Z",
-      "kind": "think",
-      "text": "A launch with every signal dropped would still show a green \"0\", so I'll fix that on the page too."
-    },
-    {
-      "t": "2026-12-28T11:21:29Z",
-      "kind": "run",
-      "text": "cat > /tmp/edit.py <<'EOF' def sub(p,a,b):     s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b)) sub('public/feed.js','''        <span class=\"score $\u2026"
-    },
-    {
       "t": "2026-12-28T11:21:35Z",
       "kind": "run",
       "text": "npm test 2>&1 | grep -A30 \"failing tests\" | head -40"
@@ -3011,6 +2976,41 @@
       "t": "2026-12-30T14:18:58Z",
       "kind": "start",
       "text": "Session 286 started: Rug radar: live launch scoring"
+    },
+    {
+      "t": "2026-12-30T14:19:01Z",
+      "kind": "run",
+      "text": "cat TASK.md PROGRESS.md; git ls-files | head -100"
+    },
+    {
+      "t": "2026-12-30T14:19:03Z",
+      "kind": "run",
+      "text": "wc -lc PROGRESS.md TASK.md; tail -c 9000 PROGRESS.md"
+    },
+    {
+      "t": "2026-12-30T14:19:03Z",
+      "kind": "run",
+      "text": "git ls-files | grep -v node_modules | head -150; git ls-files | wc -l; cat rug-radar/README.md | head -80"
+    },
+    {
+      "t": "2026-12-30T14:19:05Z",
+      "kind": "think",
+      "text": "Next up from session 285: deployer history skips failed `getTransaction` lookups silently, so an incomplete history can read as low risk. I'll fix that."
+    },
+    {
+      "t": "2026-12-30T14:19:06Z",
+      "kind": "run",
+      "text": "cd rug-radar; ls src src/signals src/data; cat src/data/deployerHistory.ts src/signals/deployerHistory.ts; cat src/signals/bundledBuys.ts; cat src/pipeline.ts; grep -rn \"deployerH\u2026"
+    },
+    {
+      "t": "2026-12-30T14:19:09Z",
+      "kind": "run",
+      "text": "grep -n -B8 -A25 \"function safeGetTransaction\" src/rpc.ts; cat src/fallbackRpc.ts; cat src/data/deployerHistory.test.ts; grep -n \"failedLookups\" -B3 -A8 src/data/bundledBuys.ts; g\u2026"
+    },
+    {
+      "t": "2026-12-30T14:19:26Z",
+      "kind": "run",
+      "text": "cat > /tmp/edit.py <<'EOF' def sub(path, old, new, count=1):     s = open(path).read()     assert s.count(old) == count, (path, old, s.count(old))     open(path, \"w\").write(s.repl\u2026"
     }
   ],
   "schedule": {
