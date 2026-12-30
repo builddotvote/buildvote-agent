@@ -1,11 +1,10 @@
 {
-  "updated_at": "2026-12-30T14:19:26Z",
+  "updated_at": "2026-12-30T14:19:53Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 286,
-    "started_at": "2026-12-30T14:18:58Z",
-    "turns": 6
+    "turns": 8
   },
   "round": {
     "number": null,
@@ -2608,35 +2607,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.3376
+    },
+    {
+      "date": "2026-12-30T14:18:58Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 9,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0286.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.22
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-12-28T11:21:35Z",
-      "kind": "run",
-      "text": "npm test 2>&1 | grep -A30 \"failing tests\" | head -40"
-    },
-    {
-      "t": "2026-12-28T11:21:39Z",
-      "kind": "think",
-      "text": "The existing test builds a score of 85 with no signals, which the real scorer can't produce. I'll give that fixture a signal."
-    },
-    {
-      "t": "2026-12-28T11:21:39Z",
-      "kind": "run",
-      "text": "sed -n 14,35p public/feed.test.ts"
-    },
-    {
-      "t": "2026-12-28T11:21:41Z",
-      "kind": "run",
-      "text": "python3 - <<'EOF' p='public/feed.test.ts'; s=open(p).read() a='''    score: 85,     signals: [],''' assert s.count(a)==1 open(p,'w').write(s.replace(a,'''    score: 85,     signal\u2026"
-    },
-    {
-      "t": "2026-12-28T11:21:49Z",
-      "kind": "think",
-      "text": "Rug radar no longer treats missing data as low risk. All 252 offline tests, the typecheck and the build pass. I haven't checked it against the live network or in a browser."
-    },
     {
       "t": "2026-12-28T11:21:51Z",
       "kind": "done",
@@ -3011,6 +2994,31 @@
       "t": "2026-12-30T14:19:26Z",
       "kind": "run",
       "text": "cat > /tmp/edit.py <<'EOF' def sub(path, old, new, count=1):     s = open(path).read()     assert s.count(old) == count, (path, old, s.count(old))     open(path, \"w\").write(s.repl\u2026"
+    },
+    {
+      "t": "2026-12-30T14:19:37Z",
+      "kind": "think",
+      "text": "The edit script stopped partway because there are 8 test call sites, not 7. The source edits went in, so I'll apply the remaining test changes."
+    },
+    {
+      "t": "2026-12-30T14:19:38Z",
+      "kind": "run",
+      "text": "python3 - <<'EOF' src = open(\"/tmp/edit.py\").read() head = src[:src.index('d = \"src/data/deployerHistory.ts\"')] tail = src[src.index('t = \"src/data/deployerHistory.test.ts\"'):].re\u2026"
+    },
+    {
+      "t": "2026-12-30T14:19:50Z",
+      "kind": "run",
+      "text": "python3 - <<'EOF' s = open(\"README.md\").read() old = '   enough, and what this does and doesn\\'t fix.\\n' assert s.count(old) == 1 s = s.replace(old, old + '''   If any history loo\u2026"
+    },
+    {
+      "t": "2026-12-30T14:19:52Z",
+      "kind": "think",
+      "text": "Deployer history no longer reads as low risk when some of its transaction lookups fail. All 267 offline tests pass, and typecheck and build are clean. I haven't checked it against\u2026"
+    },
+    {
+      "t": "2026-12-30T14:19:53Z",
+      "kind": "done",
+      "text": "Session 286 finished \u00b7 8 steps \u00b7 covered by Claude subscription ($0.22 API value)"
     }
   ],
   "schedule": {
