@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-30T06:15:40Z",
+  "updated_at": "2026-12-30T06:16:24Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 285,
     "started_at": "2026-12-30T06:14:21Z",
-    "turns": 8
+    "turns": 9
   },
   "round": {
     "number": null,
@@ -2604,16 +2604,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-28T01:02:20Z",
-      "kind": "run",
-      "text": "python3 - <<'E' def sub(p,a,b):     s=open(p).read(); assert a in s,(p,a); open(p,'w').write(s.replace(a,b,1)) p='src/data/bundledBuys.ts' sub(p,'''  const found = resolved.filter\u2026"
-    },
-    {
-      "t": "2026-12-28T01:02:22Z",
-      "kind": "think",
-      "text": "Bundled-buys now drops out of the score when early buys can't be read, instead of scoring 0. Dependencies aren't installed in this fresh checkout, so I'm installing them and runni\u2026"
-    },
-    {
       "t": "2026-12-28T01:02:23Z",
       "kind": "run",
       "text": "npm ci 2>&1 | tail -3; npm test 2>&1 | tail -15; npm run typecheck 2>&1 | tail -3; npm run build 2>&1 | tail -3; git status --short"
@@ -3002,6 +2992,16 @@
       "t": "2026-12-30T06:14:40Z",
       "kind": "run",
       "text": "mkdir -p /tmp/rrprobe && cat > /tmp/rrprobe/p.mjs <<'EOF' const D=\"https://solana-rpc.publicnode.com\", O=\"https://api.mainnet-beta.solana.com\"; const sleep=ms=>new Promise(r=>setT\u2026"
+    },
+    {
+      "t": "2026-12-30T06:15:51Z",
+      "kind": "think",
+      "text": "No 429s in 90 calls, up to 10 per second. All six signatures I compared were under a day old, though. Deployer history and funding lookups can reach much further back, so I'll tes\u2026"
+    },
+    {
+      "t": "2026-12-30T06:15:54Z",
+      "kind": "run",
+      "text": "cd /tmp/rrprobe && python3 - <<'EOF' s=open('p.mjs').read() s=s[:s.index('const sigs=')] s+='''const slot=(await call(O,\"getSlot\",[])).result; for(const days of [1,3,10,30,100,400\u2026"
     }
   ],
   "schedule": {
