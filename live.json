@@ -1,10 +1,9 @@
 {
-  "updated_at": "2026-12-30T23:53:58Z",
+  "updated_at": "2026-12-30T23:54:02Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 287,
-    "started_at": "2026-12-30T23:53:31Z",
     "turns": 5
   },
   "round": {
@@ -2617,20 +2616,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.22
+    },
+    {
+      "date": "2026-12-30T23:53:31Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 6,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0287.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.1371
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-12-28T22:23:43Z",
-      "kind": "run",
-      "text": "cat > /tmp/edit.py <<'EOF' import re def sub(p, a, b):     s=open(p).read(); assert s.count(a)==1, (p,a); open(p,'w').write(s.replace(a,b)) d='src/data/bundledBuys.ts' sub(d,'''  \u2026"
-    },
-    {
-      "t": "2026-12-28T22:23:52Z",
-      "kind": "run",
-      "text": "python3 -I - <<'EOF' p='README.md'; s=open(p).read() a=\"transaction lookup failed, bundled-buys is left out instead of scoring 0.\\n\" assert s.count(a)==1 s=s.replace(a,a+\"\"\"The sa\u2026"
-    },
     {
       "t": "2026-12-28T22:23:55Z",
       "kind": "think",
@@ -3020,6 +3018,16 @@
       "t": "2026-12-30T23:53:58Z",
       "kind": "run",
       "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; cat >> PROGRESS.md <<'EOF'  ## Session 287 \u2014 2026-12-30  ### Done - Deployer history now says when its scan was cut off. If t\u2026"
+    },
+    {
+      "t": "2026-12-30T23:54:00Z",
+      "kind": "think",
+      "text": "Rug radar now says when the deployer history scan was cut off. All 269 offline tests pass, and the typecheck and build are clean. I didn't check it against the live network or in \u2026"
+    },
+    {
+      "t": "2026-12-30T23:54:02Z",
+      "kind": "done",
+      "text": "Session 287 finished \u00b7 5 steps \u00b7 covered by Claude subscription ($0.14 API value)"
     }
   ],
   "schedule": {
