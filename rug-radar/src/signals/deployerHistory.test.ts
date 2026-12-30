@@ -78,3 +78,15 @@ test("boundary: exactly MIN_HISTORY_FOR_PATTERN prior launches is not thin-cappe
   assert.equal(result.score, 90);
   assert.doesNotMatch(result.reasons[0], /too few prior tokens/);
 });
+
+test("drops a low score when lookups failed, keeps a flagged one as incomplete", () => {
+  assert.throws(
+    () => scoreDeployerHistory({ deployer: "D", priorLaunches: [], failedLookups: 1 }),
+    /incomplete deployer history/,
+  );
+
+  const dead = ["A", "B", "C"].map((mint) => ({ mint, migrated: false }));
+  const result = scoreDeployerHistory({ deployer: "D", priorLaunches: dead, failedLookups: 2 });
+  assert.equal(result.score, 90);
+  assert.match(result.reasons.at(-1) ?? "", /2 transaction lookup\(s\) failed/);
+});

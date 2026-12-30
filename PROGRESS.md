@@ -7201,3 +7201,25 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
   it partial, as bundled-buys does.
 - Holder-concentration was missing on 14 of 28 (`getTokenLargestAccounts`
   429s, known limit).
+
+## Session 286 — 2026-12-30
+
+### Done
+- Deployer history no longer reads as low risk when `getTransaction` lookups
+  fail. Same rule as bundled-buys: a score below 55 is dropped (page shows
+  partial), 55 or more is kept and says the history is incomplete.
+  `fetchDeployerHistoryInput` now returns `{ priorLaunches, failedLookups }`.
+- The current launch's own create transaction is no longer looked up there.
+- Two tests added, README note.
+
+### Works
+- `npm test` 267/267 (offline), `npm run typecheck`, `npm run build`: clean.
+- Not checked against the live network or in a browser.
+
+### Next
+- Measure live how often deployer-history is now dropped.
+- Try raising bundled-buys' 20-transaction cap now that lookups are faster
+  (it was present on only 14 of 28 launches in session 285).
+- The deployer scan reads only the newest 25 signatures, so a low score can
+  still miss older launches without saying so (see README "Known limitations").
+- Holder-concentration often missing (`getTokenLargestAccounts` 429s).

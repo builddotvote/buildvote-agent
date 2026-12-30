@@ -22,6 +22,9 @@ export interface FetchDeployerHistoryOptions {
   // what actually catches a prolific deployer in practice, since it doesn't
   // depend on their creates showing up densely enough in a signature window.
   observedPriorLaunches?: { mint: string; bondingCurve: string }[];
+  // The current launch's create transaction. It is excluded from history
+  // anyway, so it is not looked up (and a failure on it can't count as a gap).
+  createSignature?: string;
 }
 
 // Lowered from 100 (session 40): measured live against a real prolific
@@ -40,7 +43,7 @@ export async function fetchDeployerHistoryInput(
   deployer: string,
   currentMint: string,
   options: FetchDeployerHistoryOptions = {},
-): Promise<PriorLaunch[]> {
+): Promise<{ priorLaunches: PriorLaunch[]; failedLookups: number }> {
   const signatureLimit = options.signatureLimit ?? DEFAULT_SIGNATURE_LIMIT;
   const signatures = await rpc.getSignaturesForAddress(deployer, signatureLimit);
 
@@ -49,11 +52,15 @@ export async function fetchDeployerHistoryInput(
   // maxConcurrent, so firing these together lets it keep that many slots busy
   // instead of a backoff delay on signature N blocking signature N+1 from even
   // starting (same fix and reasoning as bundledBuys.ts's data fetch).
+  let failedLookups = 0;
   const candidates = await Promise.all(
     signatures.map(async (sig) => {
-      if (sig.err) return null;
+      if (sig.err || sig.signature === options.createSignature) return null;
       const tx = await safeGetTransaction(rpc, sig.signature);
-      if (!tx) return null;
+      if (!tx) {
+        failedLookups++;
+        return null;
+      }
       return findCreatedMint(tx, deployer);
     }),
   );
@@ -77,10 +84,11 @@ export async function fetchDeployerHistoryInput(
     Promise.all(uniqueObserved.map((o) => wasMigrated(rpc, o.bondingCurve))),
   ]);
 
-  return [
+  const priorLaunches = [
     ...uniqueCreated.map((c, i) => ({ mint: c.mint, migrated: scannedMigrated[i] })),
     ...uniqueObserved.map((o, i) => ({ mint: o.mint, migrated: observedMigrated[i] })),
   ];
+  return { priorLaunches, failedLookups };
 }
 
 // Looks for a pump.fun create/create_v2 instruction in this transaction that

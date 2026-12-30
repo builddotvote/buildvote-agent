@@ -12,6 +12,9 @@ export interface DeployerHistoryInput {
   deployer: string;
   // Tokens this wallet created before the current one.
   priorLaunches: PriorLaunch[];
+  // Transaction lookups that failed while scanning the deployer's history.
+  // Above 0 means some earlier launches may be missing.
+  failedLookups?: number;
 }
 
 // Below this many prior launches, a 0% or 100% migration rate isn't a
@@ -20,8 +23,27 @@ const MIN_HISTORY_FOR_PATTERN = 3;
 const THIN_HISTORY_SCORE_CAP = 40;
 const HIGH_RISK_DEAD_SHARE = 0.8;
 const MODERATE_RISK_DEAD_SHARE = 0.5;
+const FLAGGED_SCORE = 55;
 
+// Same rule as bundled-buys: with failed lookups a high score is still worth
+// reporting, but a low one could just mean the dead tokens are in what we
+// couldn't read. Throw then, so pipeline.ts drops the signal and the score
+// shows as partial.
 export function scoreDeployerHistory(input: DeployerHistoryInput): SignalResult {
+  const result = scorePriorLaunches(input);
+  const failed = input.failedLookups ?? 0;
+  if (failed === 0) return result;
+  const gap = `${failed} transaction lookup(s) failed`;
+  if (result.score < FLAGGED_SCORE) {
+    throw new Error(`incomplete deployer history: ${gap}`);
+  }
+  return {
+    ...result,
+    reasons: [...result.reasons, `${gap}, so the history is incomplete`],
+  };
+}
+
+function scorePriorLaunches(input: DeployerHistoryInput): SignalResult {
   const total = input.priorLaunches.length;
   if (total === 0) {
     return {

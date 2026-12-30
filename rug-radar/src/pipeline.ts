@@ -49,10 +49,11 @@ export async function scoreLaunch(
 
   const results = await Promise.all([
     safeSignal("deployer-history", async () => {
-      const priorLaunches = await fetchDeployerHistoryInput(rpc, launch.deployer, launch.mint, {
+      const history = await fetchDeployerHistoryInput(rpc, launch.deployer, launch.mint, {
         observedPriorLaunches,
+        createSignature: launch.signature,
       });
-      return scoreDeployerHistory({ deployer: launch.deployer, priorLaunches });
+      return scoreDeployerHistory({ deployer: launch.deployer, ...history });
     }),
     safeSignal("bundled-buys", async () => {
       const input = await fetchBundledBuysInput(

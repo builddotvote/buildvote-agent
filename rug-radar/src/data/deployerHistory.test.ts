@@ -69,7 +69,7 @@ test("finds prior create instructions from this deployer and reports migration s
     getAccountInfo: async (address: string) => bondingCurveAccountInfo(address === "CurveA"),
   };
 
-  const priorLaunches = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
+  const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
   assert.equal(priorLaunches.length, 2);
   const byMint = new Map(priorLaunches.map((p) => [p.mint, p.migrated]));
   assert.equal(byMint.get("MintA"), true);
@@ -85,7 +85,7 @@ test("excludes the current mint from prior history", async () => {
     getAccountInfo: async () => bondingCurveAccountInfo(false),
   };
 
-  const priorLaunches = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
+  const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
   assert.equal(priorLaunches.length, 0);
 });
 
@@ -103,7 +103,7 @@ test("ignores transactions with no pump.fun create instruction from this deploye
     getAccountInfo: async () => null,
   };
 
-  const priorLaunches = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
+  const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
   assert.equal(priorLaunches.length, 0);
 });
 
@@ -120,7 +120,7 @@ test("skips failed transactions", async () => {
     getAccountInfo: async () => bondingCurveAccountInfo(true),
   };
 
-  const priorLaunches = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
+  const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
   assert.equal(priorLaunches.length, 0);
   assert.equal(getTransactionCalls, 0);
 });
@@ -134,7 +134,7 @@ test("treats a create instruction from a different deployer as not this wallet's
     getAccountInfo: async () => bondingCurveAccountInfo(true),
   };
 
-  const priorLaunches = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
+  const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
   assert.equal(priorLaunches.length, 0);
 });
 
@@ -145,7 +145,7 @@ test("merges in observed prior launches missed by the signature scan", async () 
     getAccountInfo: async (address: string) => bondingCurveAccountInfo(address === "CurveObserved"),
   };
 
-  const priorLaunches = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", {
+  const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", {
     observedPriorLaunches: [{ mint: "MintObserved", bondingCurve: "CurveObserved" }],
   });
 
@@ -169,7 +169,7 @@ test("does not double-count an observed mint the scan already found", async () =
     },
   };
 
-  const priorLaunches = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", {
+  const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", {
     observedPriorLaunches: [{ mint: "MintA", bondingCurve: "CurveA" }],
   });
 
@@ -185,9 +185,32 @@ test("an observed mint never counts as its own prior history", async () => {
     getAccountInfo: async () => bondingCurveAccountInfo(true),
   };
 
-  const priorLaunches = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", {
+  const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", {
     observedPriorLaunches: [{ mint: "CurrentMint", bondingCurve: "CurveX" }],
   });
 
   assert.equal(priorLaunches.length, 0);
+});
+
+test("counts failed lookups and never looks up the current create transaction", async () => {
+  const looked: string[] = [];
+  const fakeRpc = {
+    getSignaturesForAddress: async () =>
+      ["sigCreate", "sigThrows", "sigNull"].map((signature) => ({
+        signature, slot: 1, err: null, memo: null, blockTime: 1700000000,
+      })),
+    getTransaction: async (sig: string) => {
+      looked.push(sig);
+      if (sig === "sigThrows") throw new Error("HTTP 429");
+      return null;
+    },
+    getAccountInfo: async () => null,
+  };
+
+  const history = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", {
+    createSignature: "sigCreate",
+  });
+
+  assert.deepEqual(history, { priorLaunches: [], failedLookups: 2 });
+  assert.deepEqual(looked, ["sigThrows", "sigNull"]);
 });
