@@ -14,6 +14,7 @@ import { handleDiscoveredLaunch } from "./watcherOnLaunch.js";
 import { BalanceIndex } from "./balanceIndex.js";
 import { scheduleHolderRescore as scheduleHolderRescoreFromIndex } from "./holderRescore.js";
 import { createRequestHandler } from "./requestHandler.js";
+import { withFastTransactions } from "./fallbackRpc.js";
 import type { DiscoveredLaunch } from "./discovery.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -109,6 +110,19 @@ const pollScoringRpc = new SolanaRpcClient(config.rpcUrl, fetch, {
   methodMaxRetries: scoringMethodMaxRetries,
 });
 
+// Scoring's getTransaction calls try the discovery endpoint first and fall back
+// to the scoring RPC (see fallbackRpc.ts). One client shared by both paths, so
+// its pacing is a combined ceiling of 5 req/sec; a live probe ran 30 calls
+// each at 2, 4 and 10 req/sec with no 429s. One retry only: the fallback is
+// there if it fails.
+const fastTransactionRpc = new SolanaRpcClient(config.discoveryRpcUrl, fetch, {
+  maxConcurrent: 2,
+  minIntervalMs: 200,
+  maxRetries: 1,
+});
+const watcherPipelineRpc = withFastTransactions(fastTransactionRpc, watcherScoringRpc);
+const pollPipelineRpc = withFastTransactions(fastTransactionRpc, pollScoringRpc);
+
 // Primary discovery is the websocket watcher (near-instant, sees every
 // create as it happens). The poller below stays on as a backstop for
 // launches created while the socket is down (startup, or a reconnect gap).
@@ -140,7 +154,7 @@ const watcher = new LaunchWatcher(wsUrl, watcherDiscoveryRpc, {
   onLaunch: (launch) =>
     handleDiscoveredLaunch(launch, {
       feed,
-      scoringRpc: watcherScoringRpc,
+      scoringRpc: watcherPipelineRpc,
       deployerIndex,
       scoringGate,
       scoringInFlight,
@@ -211,7 +225,7 @@ function poll(): void {
   // in the watcher's onLaunch handler until now.
   pollOnce(
     pollDiscoveryRpc,
-    pollScoringRpc,
+    pollPipelineRpc,
     feed,
     pollState,
     deployerIndex,

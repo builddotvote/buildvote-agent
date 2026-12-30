@@ -7175,3 +7175,29 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
   including up to 25 for deployer history and 20 for early buys per launch.
   Count calls per signal, then try sending scoring `getTransaction` calls to
   the discovery RPC (check its rate limit first).
+
+## Session 285 — 2026-12-30
+
+### Done
+- Scoring's `getTransaction` calls now try the discovery RPC first and fall
+  back to the official one (`src/fallbackRpc.ts`, wired in `src/server.ts`).
+- Measured first: discovery RPC gave no 429s in 90 calls up to 10/s, but
+  returns `null` (no error) for transactions about 3 days old and older. So
+  the fallback on `null` is required; do not route there without it.
+
+### Works
+- `npm test` 265/265 (offline), `npm run typecheck`, `npm run build`: clean.
+- Live run, about 7 minutes: 28 launches in the feed (session 284: 5), 138
+  skipped as "too many pending scores" (158), discovery RPC answered 924 of
+  941 scoring `getTransaction` calls. One run each, at different times of day.
+- README updated. The temporary counters used for the live run were removed.
+
+### Next
+- Bundled-buys was present on only 14 of 28 launches. The logged failures are
+  mostly busy launches with more than 20 early transactions left unread. With
+  faster lookups, try raising the 20-transaction cap (check timing live).
+- `deployerHistory.ts` skips a failed `getTransaction` silently
+  (`safeGetTransaction`), so an incomplete history can read as low risk. Mark
+  it partial, as bundled-buys does.
+- Holder-concentration was missing on 14 of 28 (`getTokenLargestAccounts`
+  429s, known limit).
