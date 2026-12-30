@@ -15,6 +15,9 @@ export interface DeployerHistoryInput {
   // Transaction lookups that failed while scanning the deployer's history.
   // Above 0 means some earlier launches may be missing.
   failedLookups?: number;
+  // Set when the scan hit its signature limit, to that limit. Older launches
+  // from this wallet may not have been seen.
+  scanLimit?: number;
 }
 
 // Below this many prior launches, a 0% or 100% migration rate isn't a
@@ -30,7 +33,12 @@ const FLAGGED_SCORE = 55;
 // couldn't read. Throw then, so pipeline.ts drops the signal and the score
 // shows as partial.
 export function scoreDeployerHistory(input: DeployerHistoryInput): SignalResult {
-  const result = scorePriorLaunches(input);
+  let result = scorePriorLaunches(input);
+  if (input.scanLimit !== undefined) {
+    // Noted, not dropped: busy wallets hit the limit routinely.
+    const note = `only the deployer's newest ${input.scanLimit} transactions were scanned, so older launches may be missing`;
+    result = { ...result, reasons: [...result.reasons, note] };
+  }
   const failed = input.failedLookups ?? 0;
   if (failed === 0) return result;
   const gap = `${failed} transaction lookup(s) failed`;

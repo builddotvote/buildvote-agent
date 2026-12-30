@@ -7223,3 +7223,21 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
 - The deployer scan reads only the newest 25 signatures, so a low score can
   still miss older launches without saying so (see README "Known limitations").
 - Holder-concentration often missing (`getTokenLargestAccounts` 429s).
+
+## Session 287 — 2026-12-30
+
+### Done
+- Deployer history now says when its scan was cut off. If the signature page is
+  full (25), the reasons add that older launches may be missing. The score is
+  kept, including low ones, because busy wallets hit the limit routinely.
+- Two tests added, README note.
+
+### Works
+- `npm test` 269/269 (offline), `npm run typecheck`, `npm run build`: clean.
+- Not checked against the live network or in a browser.
+
+### Next
+- Measure live how often deployer-history is dropped or marked cut off.
+- Try raising bundled-buys' 20-transaction cap (present on only 14 of 28
+  launches in session 285; check timing live).
+- Holder-concentration often missing (`getTokenLargestAccounts` 429s).

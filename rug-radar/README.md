@@ -275,7 +275,8 @@ question open since session 34.
    If any history lookup fails, a score below 55 is dropped (the page shows
    the launch score as partial) and 55 or more is kept, with the reason saying
    the history is incomplete. The current launch's own create transaction is
-   not looked up.
+   not looked up. If the scan fills its signature limit, the score is kept and
+   the reasons say older launches may be missing.
 2. **Bundled buys** — wallets funded from one source that bought in the first
    minutes. **Built:** `src/signals/bundledBuys.ts` (pure scoring function) +
    `src/data/bundledBuys.ts` (finds early buyers of the mint from the bonding

@@ -90,3 +90,10 @@ test("drops a low score when lookups failed, keeps a flagged one as incomplete",
   assert.equal(result.score, 90);
   assert.match(result.reasons.at(-1) ?? "", /2 transaction lookup\(s\) failed/);
 });
+
+test("says so when the history scan hit its signature limit", () => {
+  const result = scoreDeployerHistory({ deployer: "D", priorLaunches: [], scanLimit: 25 });
+
+  assert.equal(result.score, 0);
+  assert.match(result.reasons[1], /newest 25 transactions/);
+});

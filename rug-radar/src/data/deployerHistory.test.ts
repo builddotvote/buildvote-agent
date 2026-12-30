@@ -214,3 +214,20 @@ test("counts failed lookups and never looks up the current create transaction", 
   assert.deepEqual(history, { priorLaunches: [], failedLookups: 2 });
   assert.deepEqual(looked, ["sigThrows", "sigNull"]);
 });
+
+test("reports the scan limit only when the signature page is full", async () => {
+  const fakeRpc = {
+    getSignaturesForAddress: async () =>
+      ["sigA", "sigB"].map((signature) => ({
+        signature, slot: 1, err: { failed: true }, memo: null, blockTime: 1700000000,
+      })),
+    getTransaction: async () => null,
+    getAccountInfo: async () => null,
+  };
+
+  const full = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", { signatureLimit: 2 });
+  const partial = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", { signatureLimit: 3 });
+
+  assert.equal(full.scanLimit, 2);
+  assert.equal(partial.scanLimit, undefined);
+});

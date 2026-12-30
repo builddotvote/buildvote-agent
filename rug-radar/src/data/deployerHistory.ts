@@ -43,7 +43,7 @@ export async function fetchDeployerHistoryInput(
   deployer: string,
   currentMint: string,
   options: FetchDeployerHistoryOptions = {},
-): Promise<{ priorLaunches: PriorLaunch[]; failedLookups: number }> {
+): Promise<{ priorLaunches: PriorLaunch[]; failedLookups: number; scanLimit?: number }> {
   const signatureLimit = options.signatureLimit ?? DEFAULT_SIGNATURE_LIMIT;
   const signatures = await rpc.getSignaturesForAddress(deployer, signatureLimit);
 
@@ -88,7 +88,9 @@ export async function fetchDeployerHistoryInput(
     ...uniqueCreated.map((c, i) => ({ mint: c.mint, migrated: scannedMigrated[i] })),
     ...uniqueObserved.map((o, i) => ({ mint: o.mint, migrated: observedMigrated[i] })),
   ];
-  return { priorLaunches, failedLookups };
+  // A full page means there may be more history behind it.
+  const truncated = signatures.length >= signatureLimit;
+  return { priorLaunches, failedLookups, ...(truncated && { scanLimit: signatureLimit }) };
 }
 
 // Looks for a pump.fun create/create_v2 instruction in this transaction that
