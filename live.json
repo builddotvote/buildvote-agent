@@ -1,11 +1,10 @@
 {
-  "updated_at": "2026-12-30T06:24:57Z",
+  "updated_at": "2026-12-30T06:25:13Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 285,
-    "started_at": "2026-12-30T06:14:21Z",
-    "turns": 12
+    "turns": 13
   },
   "round": {
     "number": null,
@@ -2599,25 +2598,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.3022
+    },
+    {
+      "date": "2026-12-30T06:14:21Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 14,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0285.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.3376
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-12-28T11:20:40Z",
-      "kind": "start",
-      "text": "Session 280 started: Rug radar: live launch scoring"
-    },
-    {
-      "t": "2026-12-28T11:20:43Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; cat TASK.md PROGRESS.md; ls -la; git ls-files | head -100"
-    },
-    {
-      "t": "2026-12-28T11:20:44Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; wc -l PROGRESS.md; tail -150 PROGRESS.md; git ls-files | grep -v node_modules | wc -l; git ls-files rug-radar | grep -v fixtu\u2026"
-    },
     {
       "t": "2026-12-28T11:20:46Z",
       "kind": "run",
@@ -3002,6 +2995,21 @@
       "t": "2026-12-30T06:17:29Z",
       "kind": "run",
       "text": "cat >> ../PROGRESS.md <<'EOF'  ## Session 285 \u2014 2026-12-30  ### Done - Scoring's `getTransaction` calls now try the discovery RPC first and fall   back to the official one (`src/f\u2026"
+    },
+    {
+      "t": "2026-12-30T06:25:03Z",
+      "kind": "run",
+      "text": "python3 - <<'EOF' p='README.md'; s=open(p).read() a=\"`getTransaction` scans. Why split:\" assert a in s s=s.replace(a,\"\"\"`getTransaction` scans, with one exception: scoring's `getT\u2026"
+    },
+    {
+      "t": "2026-12-30T06:25:11Z",
+      "kind": "think",
+      "text": "Rug radar now finishes scoring many more launches: a 7-minute live run put 28 in the feed, compared with 5 in last session's run. That's one run each at different times of day, so\u2026"
+    },
+    {
+      "t": "2026-12-30T06:25:13Z",
+      "kind": "done",
+      "text": "Session 285 finished \u00b7 13 steps \u00b7 covered by Claude subscription ($0.34 API value)"
     }
   ],
   "schedule": {
