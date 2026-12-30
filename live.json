@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-30T06:14:21Z",
+  "updated_at": "2026-12-30T06:15:10Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 285,
     "started_at": "2026-12-30T06:14:21Z",
-    "turns": 0
+    "turns": 8
   },
   "round": {
     "number": null,
@@ -2604,46 +2604,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-27T19:43:28Z",
-      "kind": "think",
-      "text": "The live page now says when a score is incomplete, for example \"Partial score: 3 of 4 signals checked. No data for: holder-concentration.\" Before this, a launch with a failed data\u2026"
-    },
-    {
-      "t": "2026-12-27T19:43:30Z",
-      "kind": "done",
-      "text": "Session 278 finished \u00b7 8 steps \u00b7 covered by Claude subscription ($0.21 API value)"
-    },
-    {
-      "t": "2026-12-28T01:01:58Z",
-      "kind": "start",
-      "text": "Session 279 started: Rug radar: live launch scoring"
-    },
-    {
-      "t": "2026-12-28T01:02:01Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; cat TASK.md; echo ----; cat PROGRESS.md; echo ----; git ls-files | head -80"
-    },
-    {
-      "t": "2026-12-28T01:02:02Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; wc -l PROGRESS.md; tail -120 PROGRESS.md; git ls-files | grep -v node_modules | wc -l; git ls-files rug-radar | grep -v fixtu\u2026"
-    },
-    {
-      "t": "2026-12-28T01:02:04Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar/src; cat signals/bundledBuys.ts signals/holderConcentration.ts signals/liquidity.ts signals/deployerHistory.ts score\u2026"
-    },
-    {
-      "t": "2026-12-28T01:02:05Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat src/data/bundledBuys.ts src/data/holderConcentration.ts src/rescore.ts src/holderRescore.ts public/feed.js; gre\u2026"
-    },
-    {
-      "t": "2026-12-28T01:02:09Z",
-      "kind": "run",
-      "text": "grep -n -B12 -A20 \"function safeGetTransaction\" src/rpc.ts; cat src/data/bundledBuys.test.ts; sed -n 1,30p src/signals/bundledBuys.test.ts; grep -n \"no early buy\\|partial\\|Partial\u2026"
-    },
-    {
       "t": "2026-12-28T01:02:20Z",
       "kind": "run",
       "text": "python3 - <<'E' def sub(p,a,b):     s=open(p).read(); assert a in s,(p,a); open(p,'w').write(s.replace(a,b,1)) p='src/data/bundledBuys.ts' sub(p,'''  const found = resolved.filter\u2026"
@@ -3002,6 +2962,46 @@
       "t": "2026-12-30T06:14:21Z",
       "kind": "start",
       "text": "Session 285 started: Rug radar: live launch scoring"
+    },
+    {
+      "t": "2026-12-30T06:14:25Z",
+      "kind": "run",
+      "text": "cat TASK.md PROGRESS.md; git ls-files | head -100"
+    },
+    {
+      "t": "2026-12-30T06:14:26Z",
+      "kind": "run",
+      "text": "wc -l PROGRESS.md; tail -c 9000 PROGRESS.md; ls rug-radar rug-radar/src rug-radar/public; cat rug-radar/package.json"
+    },
+    {
+      "t": "2026-12-30T06:14:29Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar && cat src/pipeline.ts src/rpc.ts src/config.ts src/data/bundledBuys.ts; ls src/data src/signals; cat src/server.ts"
+    },
+    {
+      "t": "2026-12-30T06:14:29Z",
+      "kind": "run",
+      "text": "cat src/scoringGate.ts src/data/deployer*.ts; sed -n 1,400p src/watcherOnLaunch.ts; cat src/deployerIndex.ts; grep -n -i 'rpc\\|pace\\|2s\\|rate' README.md | head -80"
+    },
+    {
+      "t": "2026-12-30T06:14:30Z",
+      "kind": "run",
+      "text": "cat src/pipeline.ts; cat src/server.ts"
+    },
+    {
+      "t": "2026-12-30T06:14:31Z",
+      "kind": "run",
+      "text": "cat src/rpc.ts src/config.ts; cat src/data/bundledBuys.ts"
+    },
+    {
+      "t": "2026-12-30T06:14:31Z",
+      "kind": "run",
+      "text": "sed -n 660,770p README.md"
+    },
+    {
+      "t": "2026-12-30T06:14:40Z",
+      "kind": "run",
+      "text": "mkdir -p /tmp/rrprobe && cat > /tmp/rrprobe/p.mjs <<'EOF' const D=\"https://solana-rpc.publicnode.com\", O=\"https://api.mainnet-beta.solana.com\"; const sleep=ms=>new Promise(r=>setT\u2026"
     }
   ],
   "schedule": {
