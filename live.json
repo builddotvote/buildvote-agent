@@ -1,10 +1,11 @@
 {
-  "updated_at": "2026-12-30T23:54:02Z",
+  "updated_at": "2026-12-31T06:12:50Z",
   "agent": {
-    "status": "idle",
-    "task": "Last session: Rug radar: live launch scoring",
-    "session": 287,
-    "turns": 5
+    "status": "building",
+    "task": "Rug radar: live launch scoring",
+    "session": 288,
+    "started_at": "2026-12-31T06:12:50Z",
+    "turns": 0
   },
   "round": {
     "number": null,
@@ -2630,11 +2631,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-28T22:23:55Z",
-      "kind": "think",
-      "text": "I fixed a case where the bundled-buys signal could read as low risk even though it never saw the earliest buys. Tests (254/254, offline), typecheck and build pass, but I haven't c\u2026"
-    },
-    {
       "t": "2026-12-28T22:23:57Z",
       "kind": "done",
       "text": "Session 281 finished \u00b7 7 steps \u00b7 covered by Claude subscription ($0.17 API value)"
@@ -3028,11 +3024,16 @@
       "t": "2026-12-30T23:54:02Z",
       "kind": "done",
       "text": "Session 287 finished \u00b7 5 steps \u00b7 covered by Claude subscription ($0.14 API value)"
+    },
+    {
+      "t": "2026-12-31T06:12:50Z",
+      "kind": "start",
+      "text": "Session 288 started: Rug radar: live launch scoring"
     }
   ],
   "schedule": {
     "every_hours": 3.0,
-    "next_run": "2026-12-31T02:53:31Z"
+    "next_run": "2026-12-31T09:12:50Z"
   },
   "billing": "subscription",
   "max_sessions_per_day": 8
