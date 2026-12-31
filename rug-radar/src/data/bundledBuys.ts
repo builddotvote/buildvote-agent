@@ -188,7 +188,13 @@ async function findFundingSource(
   onFailedLookup: () => void,
   onCutShort: () => void,
 ): Promise<string | null> {
-  const history = await rpc.getSignaturesForAddress(buyer, scanLimit);
+  // One buyer's rate-limited listing must not throw away what was found for
+  // the others, so it counts as a failed lookup like a missing transaction.
+  const history = await rpc.getSignaturesForAddress(buyer, scanLimit).catch(() => null);
+  if (!history) {
+    onFailedLookup();
+    return null;
+  }
   if (history.length >= scanLimit) return null;
   // A failed transaction transfers nothing.
   const successful = history.filter((s) => s.err === null);

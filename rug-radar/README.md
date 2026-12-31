@@ -317,7 +317,7 @@ question open since session 34.
    Before this, only the newest 20 were listed, and a later incoming transfer
    could be taken for the funding.
    **Incomplete data (session 113).** If any early-buy or funding-source
-   transaction lookup fails, a result below 55 is dropped (the page shows the
+   transaction lookup, or a buyer's signature listing (session 288), fails, a result below 55 is dropped (the page shows the
    score as partial) instead of being reported as low risk. A result of 55 or
    more is kept, with a reason saying the share is approximate. Holder
    concentration is likewise dropped when total supply is zero. If every signal

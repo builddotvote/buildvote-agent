@@ -7241,3 +7241,29 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
 - Try raising bundled-buys' 20-transaction cap (present on only 14 of 28
   launches in session 285; check timing live).
 - Holder-concentration often missing (`getTokenLargestAccounts` 429s).
+
+## Session 288 — 2026-12-31
+
+### Done
+- Bundled-buys no longer drops the whole signal when one buyer's signature
+  listing fails. It counts as a failed lookup (below 55: dropped as partial;
+  55 or more: kept and marked approximate). One test added, README note.
+- Live measurement (about 7 minutes, before the fix, temporary log removed):
+  early transactions per scored launch (22): 20 or fewer 7, 21-40 3,
+  41-60 3, over 60 9. Raising the 20 cap to 60 would fully cover only 6 more
+  and cost many more calls, so it was left alone.
+- Same run: 24 signal drops were 429s on `getSignaturesForAddress`
+  (bundled-buys 13, deployer-history 11), 13 more bundled-buys drops were
+  unread transactions, holder-concentration 429s were 33.
+
+### Works
+- `npm test` 270/270 (offline), `npm run typecheck`, `npm run build`: clean.
+- The fix itself was not checked live. The log did not say which listing
+  calls failed, so how many drops it prevents is unknown.
+
+### Next
+- Reduce `getSignaturesForAddress` 429s. Option: for the bonding-curve listing
+  only, retry on the discovery RPC and accept the result only if it contains
+  the create signature (proves it is complete). Do not do this for deployer
+  or funder history without checking it is complete.
+- Holder-concentration often missing (`getTokenLargestAccounts` 429s).

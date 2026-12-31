@@ -452,3 +452,30 @@ test("stops at the funding transfer and reports nothing cut short", async () => 
   assert.equal(result.earlyBuys[0].fundedBy, "funder1");
   assert.equal(result.cutShortFundingSearches, 0);
 });
+
+test("fetchBundledBuysInput keeps other buyers when one buyer's signature listing fails", async () => {
+  const receipt = (owner: string) => ({
+    meta: {
+      preTokenBalances: [],
+      postTokenBalances: [{ accountIndex: 0, mint: "Mint", owner, uiTokenAmount: { amount: "5" } }],
+    },
+  });
+  const rpc = {
+    getSignaturesForAddress: async (address: string) => {
+      if (address === "Curve") {
+        return [
+          { signature: "buyB", err: null, blockTime: 102 },
+          { signature: "buyA", err: null, blockTime: 101 },
+        ];
+      }
+      if (address === "BuyerB") throw new Error("RPC HTTP error 429");
+      return [];
+    },
+    getTransaction: async (signature: string) => receipt(signature === "buyA" ? "BuyerA" : "BuyerB"),
+  } as unknown as Parameters<typeof fetchBundledBuysInput>[0];
+
+  const input = await fetchBundledBuysInput(rpc, "Mint", "Curve", 100);
+
+  assert.equal(input.earlyBuys.length, 2);
+  assert.equal(input.failedLookups, 1);
+});
