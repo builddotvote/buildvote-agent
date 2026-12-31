@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { scoreBundledBuys } from "./bundledBuys.js";
+import { scoreBundledBuys, TooBusyError } from "./bundledBuys.js";
 import type { EarlyBuy } from "./bundledBuys.js";
 
 function buy(buyer: string, fundedBy: string | null, secondsAfterLaunch: number): EarlyBuy {
@@ -175,5 +175,18 @@ test("a cut-short funding search drops a low score instead of reading as low ris
   assert.throws(
     () => scoreBundledBuys({ earlyBuys: [], cutShortFundingSearches: 2 }),
     /funding search stopped early for 2 buyer/,
+  );
+});
+
+test("scoreBundledBuys: unread or cut-off history is reported as too busy", () => {
+  for (const input of [{ unreadTransactions: 13 }, { truncated: true }]) {
+    assert.throws(
+      () => scoreBundledBuys({ earlyBuys: [], ...input }),
+      (e) => e instanceof TooBusyError && e.pageNote.startsWith("too busy to check"),
+    );
+  }
+  assert.throws(
+    () => scoreBundledBuys({ earlyBuys: [], failedLookups: 1 }),
+    (e) => !(e instanceof TooBusyError),
   );
 });

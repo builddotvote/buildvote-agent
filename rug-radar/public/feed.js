@@ -16,12 +16,13 @@ const EXPECTED_SIGNALS = ["deployer-history", "bundled-buys", "holder-concentrat
 
 // Says so next to the number when the score is missing checks, so a partial
 // score doesn't read as a full one.
-function renderMissing(signals) {
+function renderMissing(signals, notes = {}) {
   const present = new Set(signals.map((s) => s.name));
   const missing = EXPECTED_SIGNALS.filter((name) => !present.has(name));
   if (missing.length === 0) return "";
   const checked = EXPECTED_SIGNALS.length - missing.length;
-  return `<div class="partial">Partial score: ${checked} of ${EXPECTED_SIGNALS.length} signals checked. No data for: ${missing.join(", ")}.</div>`;
+  const names = missing.map((name) => (notes[name] ? `${name} (${notes[name]})` : name));
+  return `<div class="partial">Partial score: ${checked} of ${EXPECTED_SIGNALS.length} signals checked. No data for: ${names.join(", ")}.</div>`;
 }
 
 // With no signals at all the combined score is 0, which would look "safe".
@@ -47,7 +48,7 @@ export function renderLaunch(launch) {
         <span class="mint">${launch.mint}</span>
         ${renderScore(launch)}
       </div>
-      ${renderMissing(launch.signals)}
+      ${renderMissing(launch.signals, launch.notes)}
       ${signalsHtml}
     </div>`;
 }

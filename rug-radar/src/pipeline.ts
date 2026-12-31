@@ -9,7 +9,7 @@ import { fetchHolderConcentrationInput } from "./data/holderConcentration.js";
 import { fetchLiquidityInput } from "./data/liquidity.js";
 import { fetchBondingCurveAccount } from "./data/bondingCurve.js";
 import { scoreDeployerHistory } from "./signals/deployerHistory.js";
-import { scoreBundledBuys } from "./signals/bundledBuys.js";
+import { scoreBundledBuys, TooBusyError } from "./signals/bundledBuys.js";
 import { scoreHolderConcentration } from "./signals/holderConcentration.js";
 import { scoreLiquidity } from "./signals/liquidity.js";
 import { combineSignals } from "./scorer.js";
@@ -50,6 +50,20 @@ export async function scoreLaunch(
   // doesn't take either signal down by itself.
   const curve = await fetchBondingCurveAccount(rpc, launch.bondingCurve).catch(() => undefined);
 
+  const notes: Record<string, string> = {};
+  const safeSignal = async (
+    name: string,
+    run: () => Promise<SignalResult>,
+  ): Promise<SignalResult | null> => {
+    try {
+      return await run();
+    } catch (err) {
+      console.error(`signal ${name} failed for this launch:`, err instanceof Error ? err.message : err);
+      if (err instanceof TooBusyError) notes[name] = err.pageNote;
+      return null;
+    }
+  };
+
   const results = await Promise.all([
     safeSignal("deployer-history", async () => {
       const history = await fetchDeployerHistoryInput(rpc, launch.deployer, launch.mint, {
@@ -89,17 +103,6 @@ export async function scoreLaunch(
   ]);
 
   const signals = results.filter((s): s is SignalResult => s !== null);
-  return combineSignals(launch.mint, signals);
-}
-
-async function safeSignal(
-  name: string,
-  run: () => Promise<SignalResult>,
-): Promise<SignalResult | null> {
-  try {
-    return await run();
-  } catch (err) {
-    console.error(`signal ${name} failed for this launch:`, err instanceof Error ? err.message : err);
-    return null;
-  }
+  const score = combineSignals(launch.mint, signals);
+  return Object.keys(notes).length > 0 ? { ...score, notes } : score;
 }

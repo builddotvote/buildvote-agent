@@ -31,6 +31,17 @@ const MODERATE_RISK_SHARE = 0.3;
 const MIN_BUNDLE_SIZE = 2;
 const FLAGGED_SCORE = 55;
 
+// Thrown instead of a plain Error when the signal is dropped because the launch
+// had more transactions than were read, so the page can say so.
+export class TooBusyError extends Error {
+  constructor(
+    message: string,
+    readonly pageNote: string,
+  ) {
+    super(message);
+  }
+}
+
 // With gaps in the data a bundle that was found is still worth reporting, but
 // a low score could just mean the evidence is in what we couldn't read. Throw
 // in that case so pipeline.ts drops the signal and the score shows as partial.
@@ -46,7 +57,14 @@ export function scoreBundledBuys(input: BundledBuysInput): SignalResult {
   if (cutShort > 0) gaps.push(`funding search stopped early for ${cutShort} buyer(s)`);
   if (gaps.length === 0) return result;
   if (result.score < FLAGGED_SCORE) {
-    throw new Error(`incomplete early buy data: ${gaps.join("; ")}`);
+    const message = `incomplete early buy data: ${gaps.join("; ")}`;
+    if (input.truncated) {
+      throw new TooBusyError(message, "too busy to check: could not read back to the launch");
+    }
+    if (unread > 0) {
+      throw new TooBusyError(message, `too busy to check: ${unread} early transaction(s) not read`);
+    }
+    throw new Error(message);
   }
   return {
     ...result,

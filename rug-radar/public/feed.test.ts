@@ -77,3 +77,16 @@ test("renderLaunch shows ? instead of 0 when no signal could be checked", () => 
   const html = renderLaunch({ mint: "m", score: 0, signals: [] });
   assert.match(html, /score unknown">\?</);
 });
+
+test("renderLaunch: says why a signal is missing when a note is given", () => {
+  const html = renderLaunch({
+    mint: "Mint6",
+    score: 0,
+    signals: [{ name: "liquidity", score: 0, reasons: [] }],
+    notes: { "bundled-buys": "too busy to check: 13 early transaction(s) not read" },
+  });
+  assert.match(
+    html,
+    /bundled-buys \(too busy to check: 13 early transaction\(s\) not read\), holder-concentration/,
+  );
+});

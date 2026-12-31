@@ -518,7 +518,9 @@ still reported, marked approximate.
 
 **Partial scores are labelled.** A signal whose data fetch fails is left out and
 the score averages only the rest. The page then shows "Partial score: N of 4
-signals checked" and names the missing ones (`public/feed.js`).
+signals checked" and names the missing ones (`public/feed.js`). If bundled-buys
+is missing because the launch had more transactions than were read, the notice
+says "too busy to check" next to its name.
 
 Two discovery paths feed the same pipeline:
 

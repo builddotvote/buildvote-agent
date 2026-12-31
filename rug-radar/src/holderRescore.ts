@@ -55,7 +55,7 @@ export function scheduleHolderRescore(launch: DiscoveredLaunch, deps: HolderResc
         if (!existing) return;
         const signals = existing.signals.filter((s) => s.name !== "holder-concentration");
         signals.push(signal);
-        feed.update(combineSignals(launch.mint, signals));
+        feed.update({ ...existing, ...combineSignals(launch.mint, signals) });
         console.log(`rescored holder-concentration for ${launch.mint} from observed trades: ${signal.reasons[0]}`);
       })
       .catch((err) => {

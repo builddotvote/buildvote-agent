@@ -16,4 +16,6 @@ export interface LaunchScore {
   mint: string;
   score: number;
   signals: SignalResult[];
+  // Why a missing signal is missing, keyed by signal name, when known.
+  notes?: Record<string, string>;
 }

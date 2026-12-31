@@ -7291,3 +7291,20 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
   page instead of only "partial".
 - Scoring throughput: 142 launches skipped as "too many pending scores".
 - Holder-concentration often missing (`getTokenLargestAccounts` 429s, 26 here).
+
+## Session 290 — 2026-12-31
+
+### Done
+- When bundled-buys is dropped because a launch had too many transactions to
+  read, the page's "Partial score" notice now says "too busy to check" next to
+  it. The note survives the holder-concentration rescore. Two tests, README.
+
+### Works
+- `npm test` 274/274 (offline), `npm run typecheck`, `npm run build`: clean.
+- Not checked against the live network or in a browser. No test covers the
+  pipeline or rescore passing the note through.
+
+### Next
+- Add a pipeline test for the note.
+- Scoring throughput: many launches skipped as "too many pending scores".
+- Holder-concentration often missing (`getTokenLargestAccounts` 429s).
