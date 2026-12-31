@@ -479,3 +479,45 @@ test("fetchBundledBuysInput keeps other buyers when one buyer's signature listin
   assert.equal(input.earlyBuys.length, 2);
   assert.equal(input.failedLookups, 1);
 });
+
+const listed = (signature: string) => ({
+  signature,
+  slot: 1,
+  err: null,
+  memo: null,
+  blockTime: 1000,
+});
+
+function rateLimitedCurve(fallback: ReturnType<typeof listed>[]) {
+  return {
+    getSignaturesForAddress: async (): Promise<never> => {
+      throw new Error("RPC HTTP error 429");
+    },
+    getFallbackSignatures: async () => fallback,
+    getTransaction: async () => null,
+  };
+}
+
+test("uses the fallback curve listing when it reaches the create transaction", async () => {
+  const input = await fetchBundledBuysInput(
+    rateLimitedCurve([listed("buy"), listed("create")]),
+    "mint",
+    "curve",
+    1000,
+    { createSignature: "create", knownBundledBuy: { buyer: "dev", signature: "create" } },
+  ).catch((err) => err);
+  assert.equal(input.truncated, false);
+  // "buy" was listed by the fallback and its (null) lookup counted.
+  assert.ok(input.failedLookups >= 1);
+});
+
+test("keeps the original error when the fallback listing misses the create transaction", async () => {
+  for (const listing of [[], [listed("buy")]]) {
+    await assert.rejects(
+      fetchBundledBuysInput(rateLimitedCurve(listing), "mint", "curve", 1000, {
+        createSignature: "create",
+      }),
+      /429/,
+    );
+  }
+});

@@ -681,7 +681,11 @@ try the discovery endpoint first (`src/fallbackRpc.ts`, one shared client at
 up to 5 req/sec) and fall back to `rpcUrl` on an error or a `null`. The
 fallback matters: the default discovery endpoint returns `null`, with no error,
 for transactions about 3 days old and older. In a 7-minute live run it
-answered 924 of 941 lookups. Why split: a live check found the official
+answered 924 of 941 lookups. One listing also has a fallback: if `rpcUrl`
+fails to list a launch's bonding curve (bundled-buys), the discovery endpoint
+is asked, and its answer is used only if it contains the create transaction.
+That shows it reaches back to the launch, not that nothing newer is missing (a
+lagging node could omit the latest buys). Why split: a live check found the official
 endpoint's rate limit tight enough that discovery's `getTransaction` volume
 hit HTTP 429 on effectively every call (172/172 in a 90s check) and resolved
 **zero** launches; the same 90s check against `solana-rpc.publicnode.com`

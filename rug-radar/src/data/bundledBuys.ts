@@ -2,7 +2,10 @@ import { safeGetTransaction } from "../rpc.js";
 import type { ParsedTransaction, SolanaRpcClient } from "../rpc.js";
 import type { BundledBuysInput } from "../signals/bundledBuys.js";
 
-type BuysFetcher = Pick<SolanaRpcClient, "getSignaturesForAddress" | "getTransaction">;
+type BuysFetcher = Pick<SolanaRpcClient, "getSignaturesForAddress" | "getTransaction"> & {
+  // A second endpoint's listing, only used for the bonding curve.
+  getFallbackSignatures?: SolanaRpcClient["getSignaturesForAddress"];
+};
 
 export interface FetchBundledBuysOptions {
   windowSeconds?: number;
@@ -59,7 +62,12 @@ export async function fetchBundledBuysInput(
   const fundingLookupLimit = options.fundingLookupLimit ?? DEFAULT_FUNDING_LOOKUP_LIMIT;
   const knownBundledBuy = options.knownBundledBuy;
 
-  const signatures = await rpc.getSignaturesForAddress(bondingCurveAddress, scanLimit);
+  const signatures = await listCurveSignatures(
+    rpc,
+    bondingCurveAddress,
+    scanLimit,
+    options.createSignature,
+  );
   // A full page that doesn't reach back to the launch means older transactions,
   // possibly the earliest buys, were cut off by scanLimit.
   const oldest = signatures[signatures.length - 1];
@@ -134,6 +142,26 @@ export async function fetchBundledBuysInput(
     cutShortFundingSearches,
     windowSeconds,
   };
+}
+
+// If the scoring RPC can't list the curve (usually HTTP 429), ask the fallback.
+// Its answer is used only if it contains the create transaction: a listing that
+// doesn't reach back to the launch could hide the earliest buys and read as low
+// risk. Otherwise the original error stands and the signal is dropped.
+async function listCurveSignatures(
+  rpc: BuysFetcher,
+  address: string,
+  limit: number,
+  createSignature: string | undefined,
+) {
+  try {
+    return await rpc.getSignaturesForAddress(address, limit);
+  } catch (err) {
+    if (!rpc.getFallbackSignatures || !createSignature) throw err;
+    const listing = await rpc.getFallbackSignatures(address, limit).catch(() => null);
+    if (!listing?.some((sig) => sig.signature === createSignature)) throw err;
+    return listing;
+  }
 }
 
 // The buyer is whichever owner's balance of `mint` went up in this

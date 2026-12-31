@@ -22,7 +22,7 @@ function scoringRpc(getTransaction: PipelineRpc["getTransaction"]): PipelineRpc 
 test("uses the fast endpoint's transaction without touching the scoring RPC", async () => {
   let scoringCalls = 0;
   const rpc = withFastTransactions(
-    { getTransaction: async () => tx(1) },
+    { getTransaction: async () => tx(1), getSignaturesForAddress: async () => [] },
     scoringRpc(async () => {
       scoringCalls++;
       return tx(2);
@@ -34,7 +34,7 @@ test("uses the fast endpoint's transaction without touching the scoring RPC", as
 
 test("falls back when the fast endpoint returns null (old history)", async () => {
   const rpc = withFastTransactions(
-    { getTransaction: async () => null },
+    { getTransaction: async () => null, getSignaturesForAddress: async () => [] },
     scoringRpc(async () => tx(2)),
   );
   assert.equal((await rpc.getTransaction("sig"))?.slot, 2);
@@ -46,6 +46,7 @@ test("falls back when the fast endpoint fails", async () => {
       getTransaction: async () => {
         throw new Error("429");
       },
+      getSignaturesForAddress: async () => [],
     },
     scoringRpc(async () => tx(2)),
   );
@@ -54,7 +55,7 @@ test("falls back when the fast endpoint fails", async () => {
 
 test("a scoring RPC failure still throws, so signals can mark data incomplete", async () => {
   const rpc = withFastTransactions(
-    { getTransaction: async () => null },
+    { getTransaction: async () => null, getSignaturesForAddress: async () => [] },
     scoringRpc(async () => {
       throw new Error("RPC HTTP error 429");
     }),

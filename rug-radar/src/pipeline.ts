@@ -26,7 +26,10 @@ export type PipelineRpc = Pick<
   | "getAccountInfo"
   | "getSignaturesForAddress"
   | "getTransaction"
->;
+> & {
+  // See data/bundledBuys.ts: the listing must be checked before it is trusted.
+  getFallbackSignatures?: SolanaRpcClient["getSignaturesForAddress"];
+};
 
 export async function scoreLaunch(
   rpc: PipelineRpc,

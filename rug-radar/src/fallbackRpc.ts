@@ -10,7 +10,7 @@
 import type { PipelineRpc } from "./pipeline.js";
 
 export function withFastTransactions(
-  fast: Pick<PipelineRpc, "getTransaction">,
+  fast: Pick<PipelineRpc, "getTransaction" | "getSignaturesForAddress">,
   scoring: PipelineRpc,
 ): PipelineRpc {
   return {
@@ -19,6 +19,10 @@ export function withFastTransactions(
     getAccountInfo: (address, encoding) => scoring.getAccountInfo(address, encoding),
     getSignaturesForAddress: (address, limit, until) =>
       scoring.getSignaturesForAddress(address, limit, until),
+    // Not a silent fallback: only bundled-buys calls it, and it verifies the
+    // result. Deployer and funder history can't be verified this way.
+    getFallbackSignatures: (address, limit, until) =>
+      fast.getSignaturesForAddress(address, limit, until),
     getTransaction: async (signature) => {
       const tx = await fast.getTransaction(signature).catch(() => null);
       return tx ?? scoring.getTransaction(signature);

@@ -7267,3 +7267,27 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
   the create signature (proves it is complete). Do not do this for deployer
   or funder history without checking it is complete.
 - Holder-concentration often missing (`getTokenLargestAccounts` 429s).
+
+## Session 289 — 2026-12-31
+
+### Done
+- When the official RPC fails to list a launch's bonding curve (usually 429),
+  bundled-buys now asks the discovery RPC, and uses the answer only if it
+  contains the create transaction. Otherwise the signal is dropped as before.
+  Deployer and funder history do not use it. Two tests added.
+
+### Works
+- `npm test` 272/272 (offline), `npm run typecheck`, `npm run build`: clean.
+- Live run, about 7 minutes (temporary log, removed): the fallback was needed
+  once, and the discovery RPC's listing reached the create transaction and was
+  accepted. No bundled-buys drop came from a listing 429. One run, too small
+  for a rate.
+- Run the server with `npm start` (Node 20 needs the websocket flag it sets).
+
+### Next
+- Busy launches are now the visible bundled-buys drop: 7 in this run, with
+  13 to 968 early transactions unread, 3 of them not reaching the launch
+  (full 1000-signature page). Option: show these as "too busy to check" on the
+  page instead of only "partial".
+- Scoring throughput: 142 launches skipped as "too many pending scores".
+- Holder-concentration often missing (`getTokenLargestAccounts` 429s, 26 here).
