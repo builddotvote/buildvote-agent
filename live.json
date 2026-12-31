@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-31T06:20:06Z",
+  "updated_at": "2026-12-31T06:20:33Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 288,
     "started_at": "2026-12-31T06:12:50Z",
-    "turns": 7
+    "turns": 10
   },
   "round": {
     "number": null,
@@ -2631,21 +2631,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-29T07:00:43Z",
-      "kind": "think",
-      "text": "The bundled-buys signal no longer misses a launch's first buys when later trades fill the transaction history. Tests pass (256/256), and typecheck and build are clean. I haven't c\u2026"
-    },
-    {
-      "t": "2026-12-29T07:00:45Z",
-      "kind": "done",
-      "text": "Session 282 finished \u00b7 5 steps \u00b7 covered by Claude subscription ($0.20 API value)"
-    },
-    {
-      "t": "2026-12-29T17:13:27Z",
-      "kind": "start",
-      "text": "Session 283 started: Rug radar: live launch scoring"
-    },
-    {
       "t": "2026-12-29T17:13:31Z",
       "kind": "run",
       "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; cat TASK.md; echo ----; cat PROGRESS.md; echo ----; git ls-files | head -80"
@@ -3029,6 +3014,21 @@
       "t": "2026-12-31T06:13:06Z",
       "kind": "run",
       "text": "cp src/data/bundledBuys.ts /tmp/bb.orig && sed -i 's/  const unreadTransactions = inWindow.length - early.length;/&\\n  console.log(`MEASURE inWindow=${inWindow.length} age=${Math.\u2026"
+    },
+    {
+      "t": "2026-12-31T06:20:12Z",
+      "kind": "run",
+      "text": "grep -E 'signal (bundled|deployer)[a-z-]* failed' /tmp/live.log | sed -E 's/[0-9]+/N/g' | sort | uniq -c | sort -rn | head -15; grep MEASURE /tmp/live.log | tr '\\n' ' '; echo; gre\u2026"
+    },
+    {
+      "t": "2026-12-31T06:20:16Z",
+      "kind": "run",
+      "text": "grep -oE 'RPC HTTP error [0-9]+ for [a-zA-Z]+' /tmp/live.log | sort | uniq -c; cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; sed -n 1,400p src/rpc.ts"
+    },
+    {
+      "t": "2026-12-31T06:20:27Z",
+      "kind": "run",
+      "text": "python3 - <<'E' p='src/data/bundledBuys.ts' s=open(p).read() a=\"\"\"  const history = await rpc.getSignaturesForAddress(buyer, scanLimit);   if\"\"\" b=\"\"\"  // One buyer's rate-limited\u2026"
     }
   ],
   "schedule": {
