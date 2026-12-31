@@ -1,11 +1,10 @@
 {
-  "updated_at": "2026-12-31T14:43:29Z",
+  "updated_at": "2026-12-31T14:43:42Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 289,
-    "started_at": "2026-12-31T14:28:40Z",
-    "turns": 12
+    "turns": 13
   },
   "round": {
     "number": null,
@@ -2635,25 +2634,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.2859
+    },
+    {
+      "date": "2026-12-31T14:28:40Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 14,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0289.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.283
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-12-29T23:32:43Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar && cat > /tmp/edit.py <<'EOF' import re def sub(f, a, b):     s=open(f).read(); assert s.count(a)==1, (f,a); open(f,\u2026"
-    },
-    {
-      "t": "2026-12-29T23:32:45Z",
-      "kind": "think",
-      "text": "Dependencies aren't installed on this runner, so nothing ran. I'll install them and rerun."
-    },
-    {
-      "t": "2026-12-29T23:32:45Z",
-      "kind": "run",
-      "text": "npm ci 2>&1 | tail -3; npm test 2>&1 | grep -E \"^\u2139 (tests|pass|fail)|\u2716\" | head -20; npm run typecheck 2>&1 | tail -3; npm run build 2>&1 | tail -3; git status --short; sed -n 300,\u2026"
-    },
     {
       "t": "2026-12-29T23:32:53Z",
       "kind": "think",
@@ -3038,6 +3031,21 @@
       "t": "2026-12-31T14:36:29Z",
       "kind": "run",
       "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; python3 -I - <<'EOF' p='src/data/bundledBuys.ts' s=open(p).read() a=\"    if (!listing?.some((sig) => sig.signature \u2026"
+    },
+    {
+      "t": "2026-12-31T14:43:33Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; cat >> PROGRESS.md <<'EOF' - Live run, about 7 minutes (temporary log, removed): the fallback was needed   once, and the disc\u2026"
+    },
+    {
+      "t": "2026-12-31T14:43:40Z",
+      "kind": "think",
+      "text": "This session fixed one cause of the bundled-buys signal going missing. When the official RPC fails to list a launch's bonding curve (usually a rate limit), the scanner now asks th\u2026"
+    },
+    {
+      "t": "2026-12-31T14:43:42Z",
+      "kind": "done",
+      "text": "Session 289 finished \u00b7 13 steps \u00b7 covered by Claude subscription ($0.28 API value)"
     }
   ],
   "schedule": {
