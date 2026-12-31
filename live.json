@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-31T14:36:23Z",
+  "updated_at": "2026-12-31T14:36:59Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 289,
     "started_at": "2026-12-31T14:28:40Z",
-    "turns": 10
+    "turns": 12
   },
   "round": {
     "number": null,
@@ -2640,21 +2640,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-29T23:32:21Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar/src; cat server.ts signals/bundledBuys.ts scoringGate.ts data/deployerHistory.ts; cat data/bundledBuys.test.ts | hea\u2026"
-    },
-    {
-      "t": "2026-12-29T23:32:22Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar/src; sed -n 30,400p data/bundledBuys.ts"
-    },
-    {
-      "t": "2026-12-29T23:32:23Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar/src; cat pipeline.ts rpc.ts watcherOnLaunch.ts"
-    },
-    {
       "t": "2026-12-29T23:32:43Z",
       "kind": "run",
       "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar && cat > /tmp/edit.py <<'EOF' import re def sub(f, a, b):     s=open(f).read(); assert s.count(a)==1, (f,a); open(f,\u2026"
@@ -3038,6 +3023,21 @@
       "t": "2026-12-31T14:29:23Z",
       "kind": "run",
       "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; python3 -I - <<'EOF' p='rug-radar/README.md' s=open(p).read() a=\"answered 924 of 941 lookups. Why split:\" assert s.count(a)==\u2026"
+    },
+    {
+      "t": "2026-12-31T14:36:25Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; wc -l /tmp/live.log; sed 's/[1-9A-HJ-NP-Za-km-z]\\{32,\\}/X/g' /tmp/live.log | cut -c1-140 | sort | uniq -c | sort -r\u2026"
+    },
+    {
+      "t": "2026-12-31T14:36:26Z",
+      "kind": "think",
+      "text": "The websocket didn't start on this Node 20 runner, so that run proves little. I'll rerun it with the flag the error names."
+    },
+    {
+      "t": "2026-12-31T14:36:29Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; python3 -I - <<'EOF' p='src/data/bundledBuys.ts' s=open(p).read() a=\"    if (!listing?.some((sig) => sig.signature \u2026"
     }
   ],
   "schedule": {
