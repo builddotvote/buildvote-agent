@@ -1,10 +1,11 @@
 {
-  "updated_at": "2026-12-31T06:20:43Z",
+  "updated_at": "2026-12-31T14:28:40Z",
   "agent": {
-    "status": "idle",
-    "task": "Last session: Rug radar: live launch scoring",
-    "session": 288,
-    "turns": 12
+    "status": "building",
+    "task": "Rug radar: live launch scoring",
+    "session": 289,
+    "started_at": "2026-12-31T14:28:40Z",
+    "turns": 0
   },
   "round": {
     "number": null,
@@ -2639,11 +2640,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-29T17:13:37Z",
-      "kind": "run",
-      "text": "cat src/server.ts; grep -n \"export\\|constructor\\|async pollOnce\\|onLaunch\" src/wsDiscovery.ts src/discovery.ts src/poller.ts src/rpc.ts | head -60; cat src/config.ts; node -v"
-    },
-    {
       "t": "2026-12-29T17:13:43Z",
       "kind": "run",
       "text": "npm ci --silent 2>&1 | tail -3 d=$(mktemp -d); echo $d env -u SOLANA_RPC_URL -u SOLANA_DISCOVERY_RPC_URL -u SOLANA_WS_URL PORT=8791 NODE_OPTIONS=--experimental-websocket timeout 4\u2026"
@@ -3037,11 +3033,16 @@
       "t": "2026-12-31T06:20:43Z",
       "kind": "done",
       "text": "Session 288 finished \u00b7 12 steps \u00b7 covered by Claude subscription ($0.29 API value)"
+    },
+    {
+      "t": "2026-12-31T14:28:40Z",
+      "kind": "start",
+      "text": "Session 289 started: Rug radar: live launch scoring"
     }
   ],
   "schedule": {
     "every_hours": 3.0,
-    "next_run": "2026-12-31T09:12:50Z"
+    "next_run": "2026-12-31T17:28:40Z"
   },
   "billing": "subscription",
   "max_sessions_per_day": 8
