@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-31T06:12:50Z",
+  "updated_at": "2026-12-31T06:13:36Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 288,
     "started_at": "2026-12-31T06:12:50Z",
-    "turns": 0
+    "turns": 7
   },
   "round": {
     "number": null,
@@ -2631,46 +2631,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-28T22:23:57Z",
-      "kind": "done",
-      "text": "Session 281 finished \u00b7 7 steps \u00b7 covered by Claude subscription ($0.17 API value)"
-    },
-    {
-      "t": "2026-12-29T06:59:54Z",
-      "kind": "start",
-      "text": "Session 282 started: Rug radar: live launch scoring"
-    },
-    {
-      "t": "2026-12-29T06:59:58Z",
-      "kind": "run",
-      "text": "cat TASK.md; echo ----; wc -c PROGRESS.md; tail -c 6000 PROGRESS.md; echo ----; git ls-files | head -100; cat /home/runner/.claude/projects/-home-runner-work-buildvote-agent-build\u2026"
-    },
-    {
-      "t": "2026-12-29T07:00:00Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar && ls . src src/*/ public; cat src/data/bundledBuys.ts src/signals/bundledBuys.ts src/pipeline.ts; cat src/data/rpc*\u2026"
-    },
-    {
-      "t": "2026-12-29T07:00:08Z",
-      "kind": "run",
-      "text": "grep -n -B3 -A25 \"getSignaturesForAddress(\\|interface SignatureInfo\\|interface ConfirmedSignature\" src/rpc.ts; cat src/data/bundledBuys.test.ts; grep -rn \"bundledBuys\\|fetchBundle\u2026"
-    },
-    {
-      "t": "2026-12-29T07:00:21Z",
-      "kind": "run",
-      "text": "cat > /tmp/edit.py <<'EOF' def sub(p, a, b):     s = open(p).read()     assert s.count(a) == 1, (p, a)     open(p, \"w\").write(s.replace(a, b))  d = \"src/data/bundledBuys.ts\" sub(d\u2026"
-    },
-    {
-      "t": "2026-12-29T07:00:32Z",
-      "kind": "think",
-      "text": "Tests pass (256/256), and typecheck and build are clean. Now the README and PROGRESS.md:"
-    },
-    {
-      "t": "2026-12-29T07:00:36Z",
-      "kind": "run",
-      "text": "python3 -I - <<'EOF' def sub(p, a, b):     s = open(p).read()     assert s.count(a) == 1, (p, a)     open(p, \"w\").write(s.replace(a, b)) sub(\"README.md\", \"\"\"The same applies when \u2026"
-    },
-    {
       "t": "2026-12-29T07:00:43Z",
       "kind": "think",
       "text": "The bundled-buys signal no longer misses a launch's first buys when later trades fill the transaction history. Tests pass (256/256), and typecheck and build are clean. I haven't c\u2026"
@@ -3029,6 +2989,46 @@
       "t": "2026-12-31T06:12:50Z",
       "kind": "start",
       "text": "Session 288 started: Rug radar: live launch scoring"
+    },
+    {
+      "t": "2026-12-31T06:12:53Z",
+      "kind": "run",
+      "text": "cat TASK.md PROGRESS.md; git ls-files | head -100"
+    },
+    {
+      "t": "2026-12-31T06:12:55Z",
+      "kind": "run",
+      "text": "grep -n '^## ' PROGRESS.md | tail -15; wc -l PROGRESS.md; tail -80 PROGRESS.md"
+    },
+    {
+      "t": "2026-12-31T06:12:55Z",
+      "kind": "run",
+      "text": "cd rug-radar; ls . src test* public data 2>/dev/null; cat package.json README.md | head -150; (npm ls --depth=0; ) 2>&1 | head"
+    },
+    {
+      "t": "2026-12-31T06:12:58Z",
+      "kind": "run",
+      "text": "npm ci 2>&1 | tail -3; ls src/signals; grep -rnE '\\b(20|MAX_EARLY\\w*)\\b' src/signals/bundled*.ts src/pipeline.ts src/server.ts src/discovery.ts | grep -v test; cat src/fallbackRpc\u2026"
+    },
+    {
+      "t": "2026-12-31T06:13:00Z",
+      "kind": "run",
+      "text": "cat src/signals/bundledBuys.ts; grep -rnE 'earlySig|MAX_|limit' src/pipeline.ts src/discovery.ts | head -40; grep -rn 'fetchBundledBuys' src/*.ts | head"
+    },
+    {
+      "t": "2026-12-31T06:13:01Z",
+      "kind": "run",
+      "text": "cat src/data/bundledBuys.ts src/pipeline.ts; ls src/data"
+    },
+    {
+      "t": "2026-12-31T06:13:04Z",
+      "kind": "think",
+      "text": "I'm checking whether the bundled-buys 20-transaction cap should be raised. First I'll measure live how many early transactions launches actually have when they're scored."
+    },
+    {
+      "t": "2026-12-31T06:13:06Z",
+      "kind": "run",
+      "text": "cp src/data/bundledBuys.ts /tmp/bb.orig && sed -i 's/  const unreadTransactions = inWindow.length - early.length;/&\\n  console.log(`MEASURE inWindow=${inWindow.length} age=${Math.\u2026"
     }
   ],
   "schedule": {
