@@ -1,11 +1,10 @@
 {
-  "updated_at": "2026-12-31T06:20:33Z",
+  "updated_at": "2026-12-31T06:20:43Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 288,
-    "started_at": "2026-12-31T06:12:50Z",
-    "turns": 10
+    "turns": 12
   },
   "round": {
     "number": null,
@@ -2626,30 +2625,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.1371
+    },
+    {
+      "date": "2026-12-31T06:12:50Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 13,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0288.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.2859
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-12-29T17:13:31Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; cat TASK.md; echo ----; cat PROGRESS.md; echo ----; git ls-files | head -80"
-    },
-    {
-      "t": "2026-12-29T17:13:32Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; wc -l PROGRESS.md; tail -150 PROGRESS.md; echo ----; git ls-files | grep -v fixtures | head -80; git ls-files | wc -l; du -sh\u2026"
-    },
-    {
-      "t": "2026-12-29T17:13:34Z",
-      "kind": "think",
-      "text": "The open item is to measure live how often bundled-buys is dropped. I'll read the relevant code first."
-    },
-    {
-      "t": "2026-12-29T17:13:35Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat src/data/bundledBuys.ts src/signals/bundledBuys.ts src/pipeline.ts; ls src src/data scripts; cat package.json; \u2026"
-    },
     {
       "t": "2026-12-29T17:13:37Z",
       "kind": "run",
@@ -3029,6 +3017,26 @@
       "t": "2026-12-31T06:20:27Z",
       "kind": "run",
       "text": "python3 - <<'E' p='src/data/bundledBuys.ts' s=open(p).read() a=\"\"\"  const history = await rpc.getSignaturesForAddress(buyer, scanLimit);   if\"\"\" b=\"\"\"  // One buyer's rate-limited\u2026"
+    },
+    {
+      "t": "2026-12-31T06:20:35Z",
+      "kind": "run",
+      "text": "sed -n 308,330p README.md"
+    },
+    {
+      "t": "2026-12-31T06:20:39Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent && python3 - <<'E' p='rug-radar/README.md' s=open(p).read() a=\"transaction lookup fails, a result below 55\" b=\"transaction loo\u2026"
+    },
+    {
+      "t": "2026-12-31T06:20:41Z",
+      "kind": "think",
+      "text": "Bundled-buys no longer drops the whole signal when one buyer's signature listing fails. That failure now counts as a failed lookup: a score of 55 or more is kept and marked approx\u2026"
+    },
+    {
+      "t": "2026-12-31T06:20:43Z",
+      "kind": "done",
+      "text": "Session 288 finished \u00b7 12 steps \u00b7 covered by Claude subscription ($0.29 API value)"
     }
   ],
   "schedule": {
