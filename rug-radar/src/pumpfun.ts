@@ -15,6 +15,9 @@ export interface BondingCurveAccount {
   tokenTotalSupply: bigint;
   complete: boolean;
   creator: string;
+  // Mayhem-mode coins have extra supply outside the curve. Undefined when the
+  // account is too short to carry the flag.
+  isMayhemMode?: boolean;
 }
 
 // Anchor-style account: 8-byte discriminator, then five little-endian u64
@@ -50,6 +53,8 @@ export function decodeBondingCurve(base64Data: string): BondingCurveAccount {
   const complete = buf.readUInt8(offset) !== 0;
   offset += BOOL_BYTES;
   const creator = base58Encode(buf.subarray(offset, offset + PUBKEY_BYTES));
+  offset += PUBKEY_BYTES;
+  const isMayhemMode = buf.length > offset ? buf.readUInt8(offset) !== 0 : undefined;
 
   return {
     virtualTokenReserves,
@@ -59,6 +64,7 @@ export function decodeBondingCurve(base64Data: string): BondingCurveAccount {
     tokenTotalSupply,
     complete,
     creator,
+    isMayhemMode,
   };
 }
 

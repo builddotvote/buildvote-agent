@@ -197,3 +197,27 @@ test("carries the too-busy note from bundled-buys onto the score", async () => {
     "bundled-buys": "too busy to check: 1 early transaction(s) not read",
   });
 });
+
+test("falls back to the curve ceiling when the largest-holder lookup fails", async () => {
+  const out = 50_000_000_000_000n; // 5% of supply bought from the curve
+  const real = 793_100_000_000_000n - out;
+  const buf = Buffer.alloc(8 + 5 * 8 + 1 + 32 + 1);
+  buf.writeBigUInt64LE(real + 279_900_000_000_000n, 8); // virtual_token_reserves
+  buf.writeBigUInt64LE(real, 8 + 2 * 8); // real_token_reserves
+  buf.writeBigUInt64LE(1_000_000_000_000_000n, 8 + 4 * 8); // token_total_supply
+  const rpc = {
+    ...baseFakeRpc(),
+    async getAccountInfo() {
+      const account = await baseFakeRpc().getAccountInfo();
+      return { ...account, data: [buf.toString("base64"), "base64"] as [string, string] };
+    },
+    async getTokenLargestAccounts(): Promise<never> {
+      throw new Error("429");
+    },
+  };
+
+  const score = await scoreLaunch(rpc, LAUNCH);
+
+  const holder = score.signals.find((s) => s.name === "holder-concentration");
+  assert.equal(holder?.score, 5);
+});

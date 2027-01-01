@@ -10,7 +10,7 @@ import { fetchLiquidityInput } from "./data/liquidity.js";
 import { fetchBondingCurveAccount } from "./data/bondingCurve.js";
 import { scoreDeployerHistory } from "./signals/deployerHistory.js";
 import { scoreBundledBuys, TooBusyError } from "./signals/bundledBuys.js";
-import { scoreHolderConcentration } from "./signals/holderConcentration.js";
+import { scoreHolderConcentration, scoreHolderConcentrationCeiling } from "./signals/holderConcentration.js";
 import { scoreLiquidity } from "./signals/liquidity.js";
 import { combineSignals } from "./scorer.js";
 import { KNOWN_PROGRAM_ACCOUNT_ADDRESSES } from "./knownAccounts.js";
@@ -89,13 +89,19 @@ export async function scoreLaunch(
       return scoreBundledBuys(input);
     }),
     safeSignal("holder-concentration", async () => {
-      const input = await fetchHolderConcentrationInput(
-        rpc,
-        launch.mint,
-        [launch.bondingCurve, ...KNOWN_PROGRAM_ACCOUNT_ADDRESSES],
-        curve?.tokenTotalSupply,
-      );
-      return scoreHolderConcentration(input);
+      try {
+        const input = await fetchHolderConcentrationInput(
+          rpc,
+          launch.mint,
+          [launch.bondingCurve, ...KNOWN_PROGRAM_ACCOUNT_ADDRESSES],
+          curve?.tokenTotalSupply,
+        );
+        return scoreHolderConcentration(input);
+      } catch (err) {
+        const ceiling = curve && scoreHolderConcentrationCeiling(curve);
+        if (!ceiling) throw err;
+        return ceiling;
+      }
     }),
     safeSignal("liquidity", async () => {
       const input = await fetchLiquidityInput(rpc, launch.bondingCurve, curve);

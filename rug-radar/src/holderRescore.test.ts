@@ -74,7 +74,7 @@ test("seeds the bundled buy into the balance index before tracking the mint", as
   const [setTimeoutFn] = immediateTimeout();
   const launchWithBundledBuy: DiscoveredLaunch = {
     ...LAUNCH,
-    bundledBuy: { kind: "buy", mint: LAUNCH.mint, bondingCurve: LAUNCH.bondingCurve, user: "Dev", amount: 1n },
+    bundledBuy: { kind: "buy", mint: LAUNCH.mint, bondingCurve: LAUNCH.bondingCurve, user: "Dev", amount: 600_000n },
   };
 
   scheduleHolderRescore(launchWithBundledBuy, {

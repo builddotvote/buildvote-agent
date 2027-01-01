@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { scoreHolderConcentration, type HolderConcentrationInput } from "./holderConcentration.js";
+import { scoreHolderConcentration, scoreHolderConcentrationCeiling, type HolderConcentrationInput } from "./holderConcentration.js";
 
 function baseInput(overrides: Partial<HolderConcentrationInput> = {}): HolderConcentrationInput {
   return {
@@ -89,4 +89,30 @@ test("boundary: exactly 30% share counts as moderate risk", () => {
   );
   assert.equal(result.score, 55);
   assert.match(result.reasons[0], /30-50%/);
+});
+
+function curve(out: bigint, extra: { complete?: boolean; isMayhemMode?: boolean } = {}) {
+  const real = 793_100_000_000_000n - out;
+  return {
+    virtualTokenReserves: real + 279_900_000_000_000n,
+    virtualSolReserves: 0n,
+    realTokenReserves: real,
+    realSolReserves: 0n,
+    tokenTotalSupply: 1_000_000_000_000_000n,
+    complete: false,
+    creator: "Creator",
+    isMayhemMode: false,
+    ...extra,
+  };
+}
+
+test("ceiling scores the share that has left the curve when it is under 30%", () => {
+  assert.equal(scoreHolderConcentrationCeiling(curve(50_000_000_000_000n))?.score, 5);
+});
+
+test("ceiling says nothing when 30% or more is out, or the curve can't be relied on", () => {
+  assert.equal(scoreHolderConcentrationCeiling(curve(300_000_000_000_000n)), null);
+  assert.equal(scoreHolderConcentrationCeiling(curve(0n, { complete: true })), null);
+  assert.equal(scoreHolderConcentrationCeiling(curve(0n, { isMayhemMode: true })), null);
+  assert.equal(scoreHolderConcentrationCeiling({ ...curve(0n), virtualTokenReserves: 1n }), null);
 });

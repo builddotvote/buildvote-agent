@@ -329,6 +329,12 @@ question open since session 34.
    input via `rpc.ts`). Total supply can be passed in from an already-decoded
    bonding curve account instead of a separate `getTokenSupply` call — see
    `src/data/bondingCurve.ts` below and "Known limitations" (session 27).
+   If the largest-holder lookup fails (usually a 429), the signal falls back to
+   a ceiling from the bonding curve: holders can't hold more than what has left
+   the curve. It is used only when that ceiling is under 30%, and not for
+   migrated, mayhem-mode or non-standard curves. The later rescore from observed
+   trades is also dropped when unseen buyers could put the launch in a higher
+   risk band.
 4. **Liquidity and migration status** — real SOL reserves still backing the
    bonding curve, and whether it has graduated to an AMM. **Built:**
    `src/signals/liquidity.ts` (pure scoring function) + `src/data/liquidity.ts`

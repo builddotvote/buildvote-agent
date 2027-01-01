@@ -11,7 +11,7 @@
 // has no data for anyway.
 
 import { fetchBondingCurveAccount } from "./data/bondingCurve.js";
-import { scoreHolderConcentration } from "./signals/holderConcentration.js";
+import { scoreObservedHolders } from "./signals/holderConcentration.js";
 import { KNOWN_PROGRAM_ACCOUNT_ADDRESSES } from "./knownAccounts.js";
 import type { SolanaRpcClient } from "./rpc.js";
 import type { DiscoveredLaunch } from "./discovery.js";
@@ -21,8 +21,8 @@ import type { SignalResult } from "./types.js";
 export type RescoreRpc = Pick<SolanaRpcClient, "getAccountInfo">;
 
 // Returns null when there's nothing worth replacing the existing signal
-// with: no trades observed yet for this mint, or the bonding curve account
-// (needed for total supply) can't be read.
+// with: no trades observed yet for this mint, the bonding curve account can't
+// be read, or too many buyers were missed (see scoreObservedHolders).
 export async function rescoreHolderConcentrationFromIndex(
   rpc: RescoreRpc,
   launch: DiscoveredLaunch,
@@ -37,9 +37,8 @@ export async function rescoreHolderConcentrationFromIndex(
   const curve = await fetchBondingCurveAccount(rpc, launch.bondingCurve).catch(() => undefined);
   if (!curve) return null;
 
-  return scoreHolderConcentration({
-    totalSupply: curve.tokenTotalSupply,
-    holders: holders.map((h) => ({ address: h.address, amount: h.balance })),
-    excludedAddresses: [],
-  });
+  return scoreObservedHolders(
+    curve,
+    holders.map((h) => ({ address: h.address, amount: h.balance })),
+  );
 }

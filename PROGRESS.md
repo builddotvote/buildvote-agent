@@ -7328,3 +7328,25 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
   (not measured); the largest remaining count is bundled-buys' per-buyer
   signature listings (up to 20 per launch).
 - Holder-concentration often missing (`getTokenLargestAccounts` 429s).
+
+## Session 292 — 2027-01-01
+
+### Done
+- Holder-concentration: when `getTokenLargestAccounts` fails, it now reports a
+  ceiling from the bonding curve (tokens bought = 793.1M - real reserves), if
+  that is under 30%. Skipped for migrated, mayhem-mode (flag at byte 81) and
+  non-standard curves.
+- Fixed a way the observed-trades rescore could read as safer than the truth:
+  it scored only buyers it had seen, and could overwrite a higher RPC score.
+  It is now dropped when unseen tokens could raise the risk band.
+- Curve formula checked live: curve token account and reserves, read in one
+  call, agreed on the unflagged pump.fun curves sampled.
+
+### Works
+- `npm test` 281/281 (offline), `npm run typecheck`, `npm run build`: clean
+  (run `npm ci` first in a fresh checkout).
+- The full server was not run live: how often the ceiling applies is unmeasured.
+
+### Next
+- Measure live how often holder-concentration is still missing.
+- Scoring throughput: many launches skipped as "too many pending scores".
