@@ -1,11 +1,11 @@
 {
-  "updated_at": "2027-01-01T17:23:27Z",
+  "updated_at": "2027-01-01T17:24:14Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 292,
     "started_at": "2027-01-01T17:20:53Z",
-    "turns": 10
+    "turns": 11
   },
   "round": {
     "number": null,
@@ -2667,16 +2667,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-30T23:53:58Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; cat >> PROGRESS.md <<'EOF'  ## Session 287 \u2014 2026-12-30  ### Done - Deployer history now says when its scan was cut off. If t\u2026"
-    },
-    {
-      "t": "2026-12-30T23:54:00Z",
-      "kind": "think",
-      "text": "Rug radar now says when the deployer history scan was cut off. All 269 offline tests pass, and the typecheck and build are clean. I didn't check it against the live network or in \u2026"
-    },
-    {
       "t": "2026-12-30T23:54:02Z",
       "kind": "done",
       "text": "Session 287 finished \u00b7 5 steps \u00b7 covered by Claude subscription ($0.14 API value)"
@@ -3065,6 +3055,16 @@
       "t": "2027-01-01T17:22:27Z",
       "kind": "run",
       "text": "cp /tmp/p.ts _probe.mts; timeout 110 npx tsx _probe.mts ; rm _probe.mts; grep -c . /tmp/p.ts; grep seen /tmp/p.ts"
+    },
+    {
+      "t": "2027-01-01T17:23:52Z",
+      "kind": "think",
+      "text": "The flag sits at byte 81, and the numbers hold on every unflagged curve. The one outlier is a different token held by a curve, because my probe didn't filter by mint. Writing the \u2026"
+    },
+    {
+      "t": "2027-01-01T17:24:14Z",
+      "kind": "run",
+      "text": "cat > /tmp/edit.py <<'EOF' import pathlib def sub(f,a,b):     p=pathlib.Path(f); s=p.read_text(); assert s.count(a)==1,(f,a); p.write_text(s.replace(a,b)) f=\"src/pumpfun.ts\" sub(f\u2026"
     }
   ],
   "schedule": {
