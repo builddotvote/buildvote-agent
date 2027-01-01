@@ -1,10 +1,11 @@
 {
-  "updated_at": "2026-12-31T21:22:48Z",
+  "updated_at": "2027-01-01T06:47:03Z",
   "agent": {
-    "status": "idle",
-    "task": "Last session: Rug radar: live launch scoring",
-    "session": 290,
-    "turns": 6
+    "status": "building",
+    "task": "Rug radar: live launch scoring",
+    "session": 291,
+    "started_at": "2027-01-01T06:47:03Z",
+    "turns": 0
   },
   "round": {
     "number": null,
@@ -2659,11 +2660,6 @@
     {
       "t": "2026-12-30T06:14:29Z",
       "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar && cat src/pipeline.ts src/rpc.ts src/config.ts src/data/bundledBuys.ts; ls src/data src/signals; cat src/server.ts"
-    },
-    {
-      "t": "2026-12-30T06:14:29Z",
-      "kind": "run",
       "text": "cat src/scoringGate.ts src/data/deployer*.ts; sed -n 1,400p src/watcherOnLaunch.ts; cat src/deployerIndex.ts; grep -n -i 'rpc\\|pace\\|2s\\|rate' README.md | head -80"
     },
     {
@@ -3055,11 +3051,16 @@
       "t": "2026-12-31T21:22:48Z",
       "kind": "done",
       "text": "Session 290 finished \u00b7 6 steps \u00b7 covered by Claude subscription ($0.20 API value)"
+    },
+    {
+      "t": "2027-01-01T06:47:03Z",
+      "kind": "start",
+      "text": "Session 291 started: Rug radar: live launch scoring"
     }
   ],
   "schedule": {
     "every_hours": 3.0,
-    "next_run": "2027-01-01T00:22:05Z"
+    "next_run": "2027-01-01T09:47:03Z"
   },
   "billing": "subscription",
   "max_sessions_per_day": 8
