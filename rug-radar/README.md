@@ -18,7 +18,7 @@ discovery itself works).
 ## Data layer
 
 `src/rpc.ts` is a thin client for the public Solana JSON-RPC API
-(`getTokenSupply`, `getTokenLargestAccounts`, `getAccountInfo`,
+(`getTokenSupply`, `getTokenLargestAccounts`, `getAccountInfo`, `getMultipleAccounts`,
 `getSignaturesForAddress`, `getTransaction`). It takes the RPC URL from env
 and never touches keys. Tests mock `fetch` with recorded response fixtures —
 no live calls.
@@ -263,7 +263,8 @@ question open since session 34.
    they ended. **Built:** `src/signals/deployerHistory.ts` (pure scoring
    function) + `src/data/deployerHistory.ts` (scans the deployer's
    transaction history for past pump.fun `create`/`create_v2` instructions,
-   then checks each prior mint's bonding curve for whether it migrated).
+   then checks the prior mints' bonding curves for migration, up to 100 per
+   `getMultipleAccounts` call).
    Supplemented by `src/deployerIndex.ts`, a shared in-memory index that both
    discovery paths (websocket watcher and backstop poller, see `server.ts`)
    record every launch into as they see it live; `fetchDeployerHistoryInput`

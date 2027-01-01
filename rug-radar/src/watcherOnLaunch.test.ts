@@ -27,6 +27,9 @@ function fakeScoringRpc() {
     async getTokenLargestAccounts() {
       return [{ address: LAUNCH.bondingCurve, amount: "500000000", decimals: 6, uiAmount: 500, uiAmountString: "500" }];
     },
+    async getMultipleAccounts(addresses: string[]) {
+      return addresses.map(() => null);
+    },
     async getAccountInfo() {
       return {
         data: bondingCurveAccountData(),
@@ -76,6 +79,9 @@ test("a launch already in the feed is skipped without any scoring call", async (
   const rpc = fakeScoringRpc();
   const countingRpc = {
     ...rpc,
+    async getMultipleAccounts(addresses: string[]) {
+      return addresses.map(() => null);
+    },
     async getAccountInfo(...args: Parameters<typeof rpc.getAccountInfo>) {
       scoringCalls++;
       return rpc.getAccountInfo(...args);
@@ -110,6 +116,9 @@ test("a mint already claimed by the poller's in-flight score is skipped, not re-
   const rpc = fakeScoringRpc();
   const countingRpc = {
     ...rpc,
+    async getMultipleAccounts(addresses: string[]) {
+      return addresses.map(() => null);
+    },
     async getAccountInfo(...args: Parameters<typeof rpc.getAccountInfo>) {
       scoringCalls++;
       return rpc.getAccountInfo(...args);
@@ -166,6 +175,9 @@ test("a launch where every signal fails releases the gate/in-flight claim and ne
     },
     async getTokenLargestAccounts(): Promise<never> {
       throw new Error("429");
+    },
+    async getMultipleAccounts(addresses: string[]) {
+      return addresses.map(() => null);
     },
     async getAccountInfo(): Promise<never> {
       throw new Error("429");

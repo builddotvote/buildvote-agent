@@ -386,6 +386,16 @@ export class SolanaRpcClient {
     return value;
   }
 
+  // Up to 100 addresses per call (the RPC's limit); results are in the same
+  // order, with null for an account that doesn't exist.
+  async getMultipleAccounts(addresses: string[]): Promise<(AccountInfoValue | null)[]> {
+    const { value } = await this.request<{ value: (AccountInfoValue | null)[] }>(
+      "getMultipleAccounts",
+      [addresses, { encoding: "base64" }],
+    );
+    return value;
+  }
+
   async getSignaturesForAddress(
     address: string,
     limit = 25,

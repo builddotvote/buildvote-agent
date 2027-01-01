@@ -55,6 +55,11 @@ function bondingCurveAccountInfo(complete: boolean) {
   };
 }
 
+// Answers a batch from a per-address fake.
+function each<T>(one: (address: string) => Promise<T>) {
+  return (addresses: string[]) => Promise.all(addresses.map(one));
+}
+
 test("finds prior create instructions from this deployer and reports migration status", async () => {
   const txByMint: Record<string, ReturnType<typeof createTransaction>> = {
     MintA: createTransaction("MintA", "CurveA", DEPLOYER),
@@ -66,7 +71,7 @@ test("finds prior create instructions from this deployer and reports migration s
       { signature: "sigB", slot: 2, err: null, memo: null, blockTime: 1700001000 },
     ],
     getTransaction: async (sig: string) => (sig === "sigA" ? txByMint.MintA : txByMint.MintB),
-    getAccountInfo: async (address: string) => bondingCurveAccountInfo(address === "CurveA"),
+    getMultipleAccounts: each(async (address: string) => bondingCurveAccountInfo(address === "CurveA")),
   };
 
   const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
@@ -82,7 +87,7 @@ test("excludes the current mint from prior history", async () => {
       { signature: "sig1", slot: 1, err: null, memo: null, blockTime: 1700000000 },
     ],
     getTransaction: async () => createTransaction("CurrentMint", "CurveX", DEPLOYER),
-    getAccountInfo: async () => bondingCurveAccountInfo(false),
+    getMultipleAccounts: each(async () => bondingCurveAccountInfo(false)),
   };
 
   const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
@@ -100,7 +105,7 @@ test("ignores transactions with no pump.fun create instruction from this deploye
       transaction: { signatures: ["sig1"], message: { accountKeys: [], instructions: [] } },
       meta: { err: null, fee: 5000, preBalances: [], postBalances: [] },
     }),
-    getAccountInfo: async () => null,
+    getMultipleAccounts: each(async () => null),
   };
 
   const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
@@ -117,7 +122,7 @@ test("skips failed transactions", async () => {
       getTransactionCalls++;
       return createTransaction("MintA", "CurveA", DEPLOYER);
     },
-    getAccountInfo: async () => bondingCurveAccountInfo(true),
+    getMultipleAccounts: each(async () => bondingCurveAccountInfo(true)),
   };
 
   const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
@@ -131,7 +136,7 @@ test("treats a create instruction from a different deployer as not this wallet's
       { signature: "sig1", slot: 1, err: null, memo: null, blockTime: 1700000000 },
     ],
     getTransaction: async () => createTransaction("MintA", "CurveA", "SomeoneElse1111111111111111111111111111111"),
-    getAccountInfo: async () => bondingCurveAccountInfo(true),
+    getMultipleAccounts: each(async () => bondingCurveAccountInfo(true)),
   };
 
   const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint");
@@ -142,7 +147,7 @@ test("merges in observed prior launches missed by the signature scan", async () 
   const fakeRpc = {
     getSignaturesForAddress: async () => [],
     getTransaction: async () => createTransaction("CurrentMint", "CurveX", DEPLOYER),
-    getAccountInfo: async (address: string) => bondingCurveAccountInfo(address === "CurveObserved"),
+    getMultipleAccounts: each(async (address: string) => bondingCurveAccountInfo(address === "CurveObserved")),
   };
 
   const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", {
@@ -163,10 +168,10 @@ test("does not double-count an observed mint the scan already found", async () =
       getTransactionCalls++;
       return createTransaction("MintA", "CurveA", DEPLOYER);
     },
-    getAccountInfo: async () => {
+    getMultipleAccounts: each(async () => {
       accountInfoCalls++;
       return bondingCurveAccountInfo(false);
-    },
+    }),
   };
 
   const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", {
@@ -182,7 +187,7 @@ test("an observed mint never counts as its own prior history", async () => {
   const fakeRpc = {
     getSignaturesForAddress: async () => [],
     getTransaction: async () => null,
-    getAccountInfo: async () => bondingCurveAccountInfo(true),
+    getMultipleAccounts: each(async () => bondingCurveAccountInfo(true)),
   };
 
   const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", {
@@ -204,7 +209,7 @@ test("counts failed lookups and never looks up the current create transaction", 
       if (sig === "sigThrows") throw new Error("HTTP 429");
       return null;
     },
-    getAccountInfo: async () => null,
+    getMultipleAccounts: each(async () => null),
   };
 
   const history = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", {
@@ -222,7 +227,7 @@ test("reports the scan limit only when the signature page is full", async () => 
         signature, slot: 1, err: { failed: true }, memo: null, blockTime: 1700000000,
       })),
     getTransaction: async () => null,
-    getAccountInfo: async () => null,
+    getMultipleAccounts: each(async () => null),
   };
 
   const full = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", { signatureLimit: 2 });
@@ -230,4 +235,24 @@ test("reports the scan limit only when the signature page is full", async () => 
 
   assert.equal(full.scanLimit, 2);
   assert.equal(partial.scanLimit, undefined);
+});
+
+test("checks migration in batches of 100 accounts", async () => {
+  const batches: number[] = [];
+  const fakeRpc = {
+    getSignaturesForAddress: async () => [],
+    getTransaction: async () => null,
+    getMultipleAccounts: async (addresses: string[]) => {
+      batches.push(addresses.length);
+      return addresses.map((a) => bondingCurveAccountInfo(a === "Curve150"));
+    },
+  };
+
+  const { priorLaunches } = await fetchDeployerHistoryInput(fakeRpc, DEPLOYER, "CurrentMint", {
+    observedPriorLaunches: Array.from({ length: 151 }, (_, i) => ({ mint: `Mint${i}`, bondingCurve: `Curve${i}` })),
+  });
+
+  assert.deepEqual(batches, [100, 51]);
+  assert.equal(priorLaunches.length, 151);
+  assert.deepEqual(priorLaunches.filter((p) => p.migrated).map((p) => p.mint), ["Mint150"]);
 });

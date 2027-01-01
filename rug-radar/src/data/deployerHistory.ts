@@ -1,11 +1,11 @@
 import { decodeBondingCurve, decodeCreateInstruction, PUMP_FUN_PROGRAM_ID } from "../pumpfun.js";
 import { safeGetTransaction } from "../rpc.js";
-import type { ParsedTransaction, SolanaRpcClient } from "../rpc.js";
+import type { AccountInfoValue, ParsedTransaction, SolanaRpcClient } from "../rpc.js";
 import type { PriorLaunch } from "../signals/deployerHistory.js";
 
 type HistoryFetcher = Pick<
   SolanaRpcClient,
-  "getSignaturesForAddress" | "getTransaction" | "getAccountInfo"
+  "getSignaturesForAddress" | "getTransaction" | "getMultipleAccounts"
 >;
 
 export interface FetchDeployerHistoryOptions {
@@ -79,15 +79,9 @@ export async function fetchDeployerHistoryInput(
     return true;
   });
 
-  const [scannedMigrated, observedMigrated] = await Promise.all([
-    Promise.all(uniqueCreated.map((c) => wasMigrated(rpc, c.bondingCurve))),
-    Promise.all(uniqueObserved.map((o) => wasMigrated(rpc, o.bondingCurve))),
-  ]);
-
-  const priorLaunches = [
-    ...uniqueCreated.map((c, i) => ({ mint: c.mint, migrated: scannedMigrated[i] })),
-    ...uniqueObserved.map((o, i) => ({ mint: o.mint, migrated: observedMigrated[i] })),
-  ];
+  const found = [...uniqueCreated, ...uniqueObserved];
+  const migrated = await fetchMigrated(rpc, found.map((f) => f.bondingCurve));
+  const priorLaunches = found.map((f, i) => ({ mint: f.mint, migrated: migrated[i] }));
   // A full page means there may be more history behind it.
   const truncated = signatures.length >= signatureLimit;
   return { priorLaunches, failedLookups, ...(truncated && { scanLimit: signatureLimit }) };
@@ -111,8 +105,23 @@ function findCreatedMint(
   return null;
 }
 
-async function wasMigrated(rpc: HistoryFetcher, bondingCurveAddress: string): Promise<boolean> {
-  const account = await rpc.getAccountInfo(bondingCurveAddress);
+// The RPC's per-call limit for getMultipleAccounts.
+const ACCOUNTS_PER_CALL = 100;
+
+// Batched: a serial deployer can have dozens of prior launches, and one
+// getAccountInfo each spent the scoring RPC's budget, with any single failure
+// dropping the whole signal.
+async function fetchMigrated(rpc: HistoryFetcher, bondingCurves: string[]): Promise<boolean[]> {
+  const migrated: boolean[] = [];
+  for (let i = 0; i < bondingCurves.length; i += ACCOUNTS_PER_CALL) {
+    const batch = bondingCurves.slice(i, i + ACCOUNTS_PER_CALL);
+    const accounts = await rpc.getMultipleAccounts(batch);
+    migrated.push(...batch.map((_, j) => isMigrated(accounts[j])));
+  }
+  return migrated;
+}
+
+function isMigrated(account: AccountInfoValue | null | undefined): boolean {
   if (!account || !Array.isArray(account.data)) return false;
   try {
     return decodeBondingCurve(account.data[0]).complete;

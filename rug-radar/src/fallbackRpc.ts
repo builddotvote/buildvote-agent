@@ -17,6 +17,7 @@ export function withFastTransactions(
     getTokenSupply: (mint) => scoring.getTokenSupply(mint),
     getTokenLargestAccounts: (mint) => scoring.getTokenLargestAccounts(mint),
     getAccountInfo: (address, encoding) => scoring.getAccountInfo(address, encoding),
+    getMultipleAccounts: (addresses) => scoring.getMultipleAccounts(addresses),
     getSignaturesForAddress: (address, limit, until) =>
       scoring.getSignaturesForAddress(address, limit, until),
     // Not a silent fallback: only bundled-buys calls it, and it verifies the

@@ -24,6 +24,7 @@ export type PipelineRpc = Pick<
   | "getTokenSupply"
   | "getTokenLargestAccounts"
   | "getAccountInfo"
+  | "getMultipleAccounts"
   | "getSignaturesForAddress"
   | "getTransaction"
 > & {

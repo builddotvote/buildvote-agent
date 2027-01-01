@@ -55,6 +55,9 @@ function fakeRpc(programSignatures: SignatureInfo[]) {
     async getTokenLargestAccounts() {
       return [{ address: BONDING_CURVE, amount: "500000000", decimals: 6, uiAmount: 500, uiAmountString: "500" }];
     },
+    async getMultipleAccounts(addresses: string[]) {
+      return addresses.map(() => null);
+    },
     async getAccountInfo() {
       return {
         data: bondingCurveAccountData(),
@@ -126,6 +129,9 @@ test("a launch already in the feed (e.g. scored by the watcher) is skipped, not 
   const rpc = fakeRpc(signatures);
   const countingRpc = {
     ...rpc,
+    async getMultipleAccounts(addresses: string[]) {
+      return addresses.map(() => null);
+    },
     async getAccountInfo(...args: Parameters<typeof rpc.getAccountInfo>) {
       scoringCalls++;
       return rpc.getAccountInfo(...args);
@@ -172,6 +178,9 @@ test("a launch already claimed by the watcher's in-flight score is skipped, not 
   const rpc = fakeRpc(signatures);
   const countingRpc = {
     ...rpc,
+    async getMultipleAccounts(addresses: string[]) {
+      return addresses.map(() => null);
+    },
     async getAccountInfo(...args: Parameters<typeof rpc.getAccountInfo>) {
       scoringCalls++;
       return rpc.getAccountInfo(...args);
@@ -301,6 +310,9 @@ test("onScored does not fire for a launch feed.add() dropped (zero signals)", as
     },
     async getTokenLargestAccounts(): Promise<never> {
       throw new Error("429");
+    },
+    async getMultipleAccounts(addresses: string[]) {
+      return addresses.map(() => null);
     },
     async getAccountInfo(): Promise<never> {
       throw new Error("429");

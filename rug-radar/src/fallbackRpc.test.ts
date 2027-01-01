@@ -14,6 +14,7 @@ function scoringRpc(getTransaction: PipelineRpc["getTransaction"]): PipelineRpc 
     getTokenSupply: unused,
     getTokenLargestAccounts: unused,
     getAccountInfo: unused,
+    getMultipleAccounts: unused,
     getSignaturesForAddress: unused,
     getTransaction,
   };

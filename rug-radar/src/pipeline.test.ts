@@ -46,6 +46,9 @@ function baseFakeRpc() {
         rentEpoch: 0,
       };
     },
+    async getMultipleAccounts(addresses: string[]) {
+      return addresses.map(() => null);
+    },
     async getSignaturesForAddress() {
       return [];
     },
@@ -166,4 +169,31 @@ test("drops a signal that fails to fetch instead of failing the whole launch", a
   const score = await scoreLaunch(rpc, LAUNCH);
   const names = score.signals.map((s) => s.name).sort();
   assert.deepEqual(names, ["bundled-buys", "deployer-history", "holder-concentration"]);
+});
+
+test("carries the too-busy note from bundled-buys onto the score", async () => {
+  const rpc = {
+    ...baseFakeRpc(),
+    async getSignaturesForAddress(address: string) {
+      if (address !== LAUNCH.bondingCurve) return [];
+      // One more early transaction than bundled-buys reads.
+      return Array.from({ length: 21 }, (_, i) => ({
+        signature: `early${i}`,
+        slot: 1,
+        err: null,
+        memo: null,
+        blockTime: LAUNCH.createdAt + 1,
+      }));
+    },
+    async getTransaction() {
+      return { meta: null, transaction: { message: { accountKeys: [] } } };
+    },
+  };
+
+  const score = await scoreLaunch(rpc as unknown as Parameters<typeof scoreLaunch>[0], LAUNCH);
+
+  assert.ok(!score.signals.some((s) => s.name === "bundled-buys"));
+  assert.deepEqual(score.notes, {
+    "bundled-buys": "too busy to check: 1 early transaction(s) not read",
+  });
 });

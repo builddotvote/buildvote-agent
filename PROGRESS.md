@@ -7308,3 +7308,23 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
 - Add a pipeline test for the note.
 - Scoring throughput: many launches skipped as "too many pending scores".
 - Holder-concentration often missing (`getTokenLargestAccounts` 429s).
+
+## Session 291 — 2027-01-01
+
+### Done
+- Deployer history checks prior launches' migration with
+  `getMultipleAccounts` (100 per call) instead of one `getAccountInfo` each.
+  A serial deployer now costs one call per 100, not dozens, so there are fewer
+  chances for one failure to drop the signal.
+- Added the missing pipeline test for the "too busy to check" note.
+
+### Works
+- `npm test` 276/276 (offline), `npm run typecheck`, `npm run build`: clean.
+- `getMultipleAccounts` answered one probe on the official RPC. The full
+  server was not run live, so the effect on drops is not measured.
+
+### Next
+- Scoring throughput: likely limited by the official RPC's request budget
+  (not measured); the largest remaining count is bundled-buys' per-buyer
+  signature listings (up to 20 per launch).
+- Holder-concentration often missing (`getTokenLargestAccounts` 429s).
