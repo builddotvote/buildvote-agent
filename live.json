@@ -1,11 +1,10 @@
 {
-  "updated_at": "2027-01-01T06:48:00Z",
+  "updated_at": "2027-01-01T06:48:14Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 291,
-    "started_at": "2027-01-01T06:47:03Z",
-    "turns": 14
+    "turns": 16
   },
   "round": {
     "number": null,
@@ -2653,30 +2652,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.2001
+    },
+    {
+      "date": "2027-01-01T06:47:03Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 17,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0291.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.3808
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-12-30T14:19:03Z",
-      "kind": "run",
-      "text": "git ls-files | grep -v node_modules | head -150; git ls-files | wc -l; cat rug-radar/README.md | head -80"
-    },
-    {
-      "t": "2026-12-30T14:19:05Z",
-      "kind": "think",
-      "text": "Next up from session 285: deployer history skips failed `getTransaction` lookups silently, so an incomplete history can read as low risk. I'll fix that."
-    },
-    {
-      "t": "2026-12-30T14:19:06Z",
-      "kind": "run",
-      "text": "cd rug-radar; ls src src/signals src/data; cat src/data/deployerHistory.ts src/signals/deployerHistory.ts; cat src/signals/bundledBuys.ts; cat src/pipeline.ts; grep -rn \"deployerH\u2026"
-    },
-    {
-      "t": "2026-12-30T14:19:09Z",
-      "kind": "run",
-      "text": "grep -n -B8 -A25 \"function safeGetTransaction\" src/rpc.ts; cat src/fallbackRpc.ts; cat src/data/deployerHistory.test.ts; grep -n \"failedLookups\" -B3 -A8 src/data/bundledBuys.ts; g\u2026"
-    },
     {
       "t": "2026-12-30T14:19:26Z",
       "kind": "run",
@@ -3056,6 +3044,26 @@
       "t": "2027-01-01T06:47:54Z",
       "kind": "run",
       "text": "python3 -I - <<'EOF' import re for p in ['src/poller.test.ts','src/watcherOnLaunch.test.ts']:     s=open(p).read()     # add a batch fake next to every getAccountInfo fake     s,n\u2026"
+    },
+    {
+      "t": "2027-01-01T06:48:01Z",
+      "kind": "run",
+      "text": "sed -i 's/^\\([ \\t]*\\)getAccountInfo: \\(.*\\)$/&\\n\\1getMultipleAccounts: unused,/' src/fallbackRpc.test.ts; sed -n 1,30p src/fallbackRpc.test.ts"
+    },
+    {
+      "t": "2027-01-01T06:48:05Z",
+      "kind": "run",
+      "text": "sed -i 's/`getTokenLargestAccounts`, `getAccountInfo`,$/`getTokenLargestAccounts`, `getAccountInfo`, `getMultipleAccounts`,/; s/   then checks each prior mint.s bonding curve for \u2026"
+    },
+    {
+      "t": "2027-01-01T06:48:12Z",
+      "kind": "think",
+      "text": "Deployer history now checks whether prior launches migrated in batches of up to 100, instead of one request per launch. This matters most for serial deployers, where any one of th\u2026"
+    },
+    {
+      "t": "2027-01-01T06:48:14Z",
+      "kind": "done",
+      "text": "Session 291 finished \u00b7 16 steps \u00b7 covered by Claude subscription ($0.38 API value)"
     }
   ],
   "schedule": {
