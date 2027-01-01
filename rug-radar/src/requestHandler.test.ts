@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequestHandler } from "./requestHandler.js";
 import { LiveFeed } from "./feed.js";
+import { ScoringGate } from "./scoringGate.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { LaunchScore } from "./types.js";
 
@@ -87,7 +88,7 @@ test("createRequestHandler: GET /api/feed returns the feed as JSON", async () =>
 
   assert.equal(calls.status, 200);
   assert.equal(calls.headers?.["content-type"], "application/json");
-  assert.deepEqual(JSON.parse(calls.body ?? "{}"), { launches: [SCORE] });
+  assert.deepEqual(JSON.parse(calls.body ?? "{}"), { launches: [SCORE], skipped: 0 });
 });
 
 test("createRequestHandler: GET /api/feed on an empty feed returns an empty list", async () => {
@@ -97,7 +98,7 @@ test("createRequestHandler: GET /api/feed on an empty feed returns an empty list
 
   await handle(fakeReq("/api/feed"), res);
 
-  assert.deepEqual(JSON.parse(calls.body ?? "{}"), { launches: [] });
+  assert.deepEqual(JSON.parse(calls.body ?? "{}"), { launches: [], skipped: 0 });
 });
 
 test("createRequestHandler: a readIndexHtml rejection returns a 500 instead of throwing", async () => {
@@ -142,4 +143,20 @@ test("createRequestHandler: unknown routes get a 404", async () => {
   assert.equal(calls.status, 404);
   assert.equal(calls.headers?.["content-type"], "text/plain");
   assert.equal(calls.body, "not found");
+});
+
+test("createRequestHandler: GET /api/feed reports launches skipped while scoring was busy", async () => {
+  const scoringGate = new ScoringGate(0);
+  scoringGate.tryAcquire("A");
+  const handle = createRequestHandler({
+    feed: new LiveFeed(),
+    scoringGate,
+    readIndexHtml: async () => "unused",
+    readFeedJs: async () => "unused",
+  });
+  const { res, calls } = fakeRes();
+
+  await handle(fakeReq("/api/feed"), res);
+
+  assert.deepEqual(JSON.parse(calls.body ?? ""), { launches: [], skipped: 1 });
 });

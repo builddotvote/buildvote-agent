@@ -720,6 +720,10 @@ queued — queuing was the problem session 20 found (an ever-growing backlog
 that never drained). See "Known limitations" below for what this does and
 doesn't fix.
 
+The page says how many launches were not scored in the last 10 minutes because
+all scoring slots were busy (`skipped` in `/api/feed`). It does not count
+launches that discovery never saw, or ones dropped because every signal failed.
+
 ### Known limitations
 
 - **The scoring-endpoint rate limit (`api.mainnet-beta.solana.com`) is the

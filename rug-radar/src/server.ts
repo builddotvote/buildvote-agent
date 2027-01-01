@@ -239,6 +239,7 @@ function poll(): void {
 
 const handleRequest = createRequestHandler({
   feed,
+  scoringGate,
   readIndexHtml: () => readFile(path.join(publicDir, "index.html"), "utf8"),
   readFeedJs: () => readFile(path.join(publicDir, "feed.js"), "utf8"),
 });

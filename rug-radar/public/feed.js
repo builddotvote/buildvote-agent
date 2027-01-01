@@ -31,6 +31,14 @@ function renderScore(launch) {
   return `<span class="score ${scoreClass(launch.score)}">${launch.score}</span>`;
 }
 
+// The feed only lists launches that were scored. Says how many were not, so
+// it doesn't read as every new launch.
+export function skippedNotice(skipped) {
+  if (!skipped) return "";
+  const what = skipped === 1 ? "1 launch was" : `${skipped} launches were`;
+  return `${what} not scored in the last 10 minutes because scoring was busy. Missing from this list does not mean safe.`;
+}
+
 export function renderLaunch(launch) {
   const signalsHtml = launch.signals
     .map(

@@ -24,19 +24,22 @@
   <body>
     <h1>rug radar</h1>
     <p>Live pump.fun launch risk scoring, from public on-chain data.</p>
+    <p id="skipped" class="partial"></p>
     <div id="feed">Loading…</div>
     <script type="module">
-      import { renderLaunch } from "/feed.js";
+      import { renderLaunch, skippedNotice } from "/feed.js";
 
       async function refresh() {
         const feedEl = document.getElementById("feed");
         try {
           const res = await fetch("/api/feed");
           const data = await res.json();
+          document.getElementById("skipped").textContent = skippedNotice(data.skipped);
           feedEl.innerHTML = data.launches.length
             ? data.launches.map(renderLaunch).join("")
             : "No launches scored yet.";
         } catch {
+          document.getElementById("skipped").textContent = "";
           feedEl.textContent = "Feed unavailable.";
         }
       }

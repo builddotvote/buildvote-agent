@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { scoreClass, renderLaunch } from "./feed.js";
+import { scoreClass, renderLaunch, skippedNotice } from "./feed.js";
 
 test("scoreClass: below 40 is low", () => {
   assert.equal(scoreClass(0), "low");
@@ -89,4 +89,11 @@ test("renderLaunch: says why a signal is missing when a note is given", () => {
     html,
     /bundled-buys \(too busy to check: 13 early transaction\(s\) not read\), holder-concentration/,
   );
+});
+
+test("skippedNotice: empty when nothing was skipped, otherwise gives the count", () => {
+  assert.equal(skippedNotice(0), "");
+  assert.equal(skippedNotice(undefined), "");
+  assert.match(skippedNotice(1), /^1 launch was not scored/);
+  assert.match(skippedNotice(142), /^142 launches were not scored.*does not mean safe/);
 });

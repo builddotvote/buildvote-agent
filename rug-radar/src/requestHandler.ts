@@ -6,9 +6,12 @@
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { LiveFeed } from "./feed.js";
+import type { ScoringGate } from "./scoringGate.js";
 
 export interface RequestHandlerDeps {
   feed: LiveFeed;
+  // Reports how many launches were skipped because scoring was busy.
+  scoringGate?: ScoringGate;
   // Reads the index page HTML; injected so tests don't need a real file on
   // disk (server.ts passes a real fs readFile bound to publicDir).
   readIndexHtml: () => Promise<string>;
@@ -18,7 +21,7 @@ export interface RequestHandlerDeps {
 }
 
 export function createRequestHandler(deps: RequestHandlerDeps) {
-  const { feed, readIndexHtml, readFeedJs } = deps;
+  const { feed, scoringGate, readIndexHtml, readFeedJs } = deps;
 
   return async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
     try {
@@ -38,7 +41,7 @@ export function createRequestHandler(deps: RequestHandlerDeps) {
 
       if (req.url === "/api/feed") {
         res.writeHead(200, { "content-type": "application/json" });
-        res.end(JSON.stringify({ launches: feed.list() }));
+        res.end(JSON.stringify({ launches: feed.list(), skipped: scoringGate?.skippedCount() ?? 0 }));
         return;
       }
 

@@ -84,7 +84,7 @@ export async function pollOnce(
         console.error(`skipping launch ${launch.mint}: already being scored by another discovery path`);
         continue;
       }
-      if (scoringGate && !scoringGate.tryAcquire()) {
+      if (scoringGate && !scoringGate.tryAcquire(launch.mint)) {
         console.error(`skipping launch ${launch.mint}: too many pending scores`);
         scoringInFlight?.release(launch.mint);
         continue;

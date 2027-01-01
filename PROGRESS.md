@@ -7350,3 +7350,20 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
 ### Next
 - Measure live how often holder-concentration is still missing.
 - Scoring throughput: many launches skipped as "too many pending scores".
+
+## Session 293 — 2027-01-01
+
+### Done
+- The page now says how many launches were not scored in the last 10 minutes
+  because scoring was busy (`skipped` in `/api/feed`). Before, this only showed
+  in the server log. Tests and README note added.
+
+### Works
+- `npm test` 285/285 (offline), `npm run typecheck`, `npm run build`: clean.
+- Not checked against the live network or in a browser.
+
+### Next
+- The count leaves out launches dropped because every signal failed, and ones
+  discovery never saw.
+- Scoring throughput: the skips themselves are not reduced.
+- Measure live how often holder-concentration is still missing.
