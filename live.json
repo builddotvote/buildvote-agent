@@ -1,11 +1,11 @@
 {
-  "updated_at": "2027-01-01T17:24:46Z",
+  "updated_at": "2027-01-01T17:25:16Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 292,
     "started_at": "2027-01-01T17:20:53Z",
-    "turns": 12
+    "turns": 16
   },
   "round": {
     "number": null,
@@ -2667,31 +2667,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-31T06:12:53Z",
-      "kind": "run",
-      "text": "cat TASK.md PROGRESS.md; git ls-files | head -100"
-    },
-    {
-      "t": "2026-12-31T06:12:55Z",
-      "kind": "run",
-      "text": "grep -n '^## ' PROGRESS.md | tail -15; wc -l PROGRESS.md; tail -80 PROGRESS.md"
-    },
-    {
-      "t": "2026-12-31T06:12:55Z",
-      "kind": "run",
-      "text": "cd rug-radar; ls . src test* public data 2>/dev/null; cat package.json README.md | head -150; (npm ls --depth=0; ) 2>&1 | head"
-    },
-    {
-      "t": "2026-12-31T06:12:58Z",
-      "kind": "run",
-      "text": "npm ci 2>&1 | tail -3; ls src/signals; grep -rnE '\\b(20|MAX_EARLY\\w*)\\b' src/signals/bundled*.ts src/pipeline.ts src/server.ts src/discovery.ts | grep -v test; cat src/fallbackRpc\u2026"
-    },
-    {
-      "t": "2026-12-31T06:13:00Z",
-      "kind": "run",
-      "text": "cat src/signals/bundledBuys.ts; grep -rnE 'earlySig|MAX_|limit' src/pipeline.ts src/discovery.ts | head -40; grep -rn 'fetchBundledBuys' src/*.ts | head"
-    },
-    {
       "t": "2026-12-31T06:13:01Z",
       "kind": "run",
       "text": "cat src/data/bundledBuys.ts src/pipeline.ts; ls src/data"
@@ -3065,6 +3040,31 @@
       "t": "2027-01-01T17:24:16Z",
       "kind": "run",
       "text": "npm ci 2>&1 | tail -2; npm test 2>&1 | grep -v \"\u2714\" | tail -50; npm run typecheck 2>&1 | tail; npm run build 2>&1 | tail -3; git status --short"
+    },
+    {
+      "t": "2027-01-01T17:24:56Z",
+      "kind": "run",
+      "text": "sed -i 's/import { scoreHolderConcentration, type HolderConcentrationInput }/import { scoreHolderConcentration, scoreHolderConcentrationCeiling, type HolderConcentrationInput }/' \u2026"
+    },
+    {
+      "t": "2027-01-01T17:25:00Z",
+      "kind": "run",
+      "text": "sed -i 's/user: \"Dev\", amount: 1n },/user: \"Dev\", amount: 600_000n },/' src/holderRescore.test.ts; npm test 2>&1 | grep -v \"\u2714\" | tail -30; npm run typecheck 2>&1 | tail; npm run b\u2026"
+    },
+    {
+      "t": "2027-01-01T17:25:08Z",
+      "kind": "think",
+      "text": "All 280 tests, typecheck and build pass. Next, a pipeline test for the fallback, the README note and PROGRESS.md."
+    },
+    {
+      "t": "2027-01-01T17:25:09Z",
+      "kind": "run",
+      "text": "sed -n 1,90p src/pipeline.test.ts; tail -30 src/pipeline.test.ts"
+    },
+    {
+      "t": "2027-01-01T17:25:16Z",
+      "kind": "run",
+      "text": "cat >> src/pipeline.test.ts <<'EOF'  test(\"falls back to the curve ceiling when the largest-holder lookup fails\", async () => {   const out = 50_000_000_000_000n; // 5% of supply \u2026"
     }
   ],
   "schedule": {
