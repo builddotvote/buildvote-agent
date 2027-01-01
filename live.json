@@ -1,11 +1,11 @@
 {
-  "updated_at": "2027-01-01T23:33:01Z",
+  "updated_at": "2027-01-01T23:33:28Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 293,
     "started_at": "2027-01-01T23:33:01Z",
-    "turns": 0
+    "turns": 6
   },
   "round": {
     "number": null,
@@ -2676,41 +2676,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-31T06:20:12Z",
-      "kind": "run",
-      "text": "grep -E 'signal (bundled|deployer)[a-z-]* failed' /tmp/live.log | sed -E 's/[0-9]+/N/g' | sort | uniq -c | sort -rn | head -15; grep MEASURE /tmp/live.log | tr '\\n' ' '; echo; gre\u2026"
-    },
-    {
-      "t": "2026-12-31T06:20:16Z",
-      "kind": "run",
-      "text": "grep -oE 'RPC HTTP error [0-9]+ for [a-zA-Z]+' /tmp/live.log | sort | uniq -c; cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; sed -n 1,400p src/rpc.ts"
-    },
-    {
-      "t": "2026-12-31T06:20:27Z",
-      "kind": "run",
-      "text": "python3 - <<'E' p='src/data/bundledBuys.ts' s=open(p).read() a=\"\"\"  const history = await rpc.getSignaturesForAddress(buyer, scanLimit);   if\"\"\" b=\"\"\"  // One buyer's rate-limited\u2026"
-    },
-    {
-      "t": "2026-12-31T06:20:35Z",
-      "kind": "run",
-      "text": "sed -n 308,330p README.md"
-    },
-    {
-      "t": "2026-12-31T06:20:39Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent && python3 - <<'E' p='rug-radar/README.md' s=open(p).read() a=\"transaction lookup fails, a result below 55\" b=\"transaction loo\u2026"
-    },
-    {
-      "t": "2026-12-31T06:20:41Z",
-      "kind": "think",
-      "text": "Bundled-buys no longer drops the whole signal when one buyer's signature listing fails. That failure now counts as a failed lookup: a score of 55 or more is kept and marked approx\u2026"
-    },
-    {
-      "t": "2026-12-31T06:20:43Z",
-      "kind": "done",
-      "text": "Session 288 finished \u00b7 12 steps \u00b7 covered by Claude subscription ($0.29 API value)"
-    },
-    {
       "t": "2026-12-31T14:28:40Z",
       "kind": "start",
       "text": "Session 289 started: Rug radar: live launch scoring"
@@ -3074,6 +3039,41 @@
       "t": "2027-01-01T23:33:01Z",
       "kind": "start",
       "text": "Session 293 started: Rug radar: live launch scoring"
+    },
+    {
+      "t": "2027-01-01T23:33:03Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; cat TASK.md PROGRESS.md; git ls-files | head -50"
+    },
+    {
+      "t": "2027-01-01T23:33:05Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; wc -l PROGRESS.md; grep -n '^## ' PROGRESS.md | tail -15; tail -c 6000 PROGRESS.md; git ls-files | grep -v node_modules | hea\u2026"
+    },
+    {
+      "t": "2027-01-01T23:33:06Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; ls . src; grep -rn \"too many pending\" src | head; wc -l src/*.ts | sort -n | tail -15"
+    },
+    {
+      "t": "2027-01-01T23:33:08Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat src/scoringGate.ts src/scoringInFlight.ts src/watcherOnLaunch.ts; sed -n 40,140p src/poller.ts; cat src/server.\u2026"
+    },
+    {
+      "t": "2027-01-01T23:33:10Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat src/feed.ts src/requestHandler.ts public/index.html public/feed.js; cat src/requestHandler.test.ts | head -70; \u2026"
+    },
+    {
+      "t": "2027-01-01T23:33:14Z",
+      "kind": "think",
+      "text": "I'm making the feed page show how many launches were skipped because scoring was busy. Right now those only appear in the server log, so holders could think the feed covers every \u2026"
+    },
+    {
+      "t": "2027-01-01T23:33:25Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat > /tmp/edit.py <<'EOF' def sub(p,a,b):     s=open(p).read(); assert s.count(a)==1,(p,a,s.count(a)); open(p,'w')\u2026"
     }
   ],
   "schedule": {
