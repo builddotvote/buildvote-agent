@@ -1,11 +1,11 @@
 {
-  "updated_at": "2027-01-01T06:47:30Z",
+  "updated_at": "2027-01-01T06:48:00Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 291,
     "started_at": "2027-01-01T06:47:03Z",
-    "turns": 11
+    "turns": 14
   },
   "round": {
     "number": null,
@@ -2658,26 +2658,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-30T06:25:13Z",
-      "kind": "done",
-      "text": "Session 285 finished \u00b7 13 steps \u00b7 covered by Claude subscription ($0.34 API value)"
-    },
-    {
-      "t": "2026-12-30T14:18:58Z",
-      "kind": "start",
-      "text": "Session 286 started: Rug radar: live launch scoring"
-    },
-    {
-      "t": "2026-12-30T14:19:01Z",
-      "kind": "run",
-      "text": "cat TASK.md PROGRESS.md; git ls-files | head -100"
-    },
-    {
-      "t": "2026-12-30T14:19:03Z",
-      "kind": "run",
-      "text": "wc -lc PROGRESS.md TASK.md; tail -c 9000 PROGRESS.md"
-    },
-    {
       "t": "2026-12-30T14:19:03Z",
       "kind": "run",
       "text": "git ls-files | grep -v node_modules | head -150; git ls-files | wc -l; cat rug-radar/README.md | head -80"
@@ -3056,6 +3036,26 @@
       "t": "2027-01-01T06:47:26Z",
       "kind": "run",
       "text": "cat src/data/deployerHistory.ts"
+    },
+    {
+      "t": "2027-01-01T06:47:33Z",
+      "kind": "run",
+      "text": "cat src/deployerIndex.ts; cat src/data/deployerHistory.test.ts; ls src/data curl -s -m 20 -w '\\nHTTP %{http_code}\\n' https://api.mainnet-beta.solana.com -H 'content-type: applicat\u2026"
+    },
+    {
+      "t": "2027-01-01T06:47:36Z",
+      "kind": "think",
+      "text": "The public endpoint supports `getMultipleAccounts`, so I'll switch the migration checks to it: one call per 100 prior launches instead of one each."
+    },
+    {
+      "t": "2027-01-01T06:47:47Z",
+      "kind": "run",
+      "text": "cat > /tmp/edit.py <<'EOF' import re def sub(path, old, new, count=1):     s = open(path).read()     assert s.count(old) >= 1, (path, old)     s = s.replace(old, new) if count == \u2026"
+    },
+    {
+      "t": "2027-01-01T06:47:54Z",
+      "kind": "run",
+      "text": "python3 -I - <<'EOF' import re for p in ['src/poller.test.ts','src/watcherOnLaunch.test.ts']:     s=open(p).read()     # add a batch fake next to every getAccountInfo fake     s,n\u2026"
     }
   ],
   "schedule": {
