@@ -1,11 +1,10 @@
 {
-  "updated_at": "2027-01-01T23:33:28Z",
+  "updated_at": "2027-01-01T23:33:54Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 293,
-    "started_at": "2027-01-01T23:33:01Z",
-    "turns": 6
+    "turns": 8
   },
   "round": {
     "number": null,
@@ -2671,35 +2670,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.4579
+    },
+    {
+      "date": "2027-01-01T23:33:01Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 9,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0293.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.2159
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-12-31T14:28:40Z",
-      "kind": "start",
-      "text": "Session 289 started: Rug radar: live launch scoring"
-    },
-    {
-      "t": "2026-12-31T14:28:43Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; cat TASK.md; echo ----; cat PROGRESS.md; echo ----; git ls-files | head -100"
-    },
-    {
-      "t": "2026-12-31T14:28:45Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; wc -l PROGRESS.md; tail -c 9000 PROGRESS.md; echo ----; git ls-files | wc -l; git ls-files | grep -v fixtures | head -150"
-    },
-    {
-      "t": "2026-12-31T14:28:47Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; git ls-files . | grep -v fixtures; cat src/fallbackRpc.ts src/data/bundledBuys.ts src/server.ts src/config.ts; cat \u2026"
-    },
-    {
-      "t": "2026-12-31T14:28:49Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat src/data/bundledBuys.ts"
-    },
     {
       "t": "2026-12-31T14:28:49Z",
       "kind": "run",
@@ -3074,6 +3057,31 @@
       "t": "2027-01-01T23:33:25Z",
       "kind": "run",
       "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat > /tmp/edit.py <<'EOF' def sub(p,a,b):     s=open(p).read(); assert s.count(a)==1,(p,a,s.count(a)); open(p,'w')\u2026"
+    },
+    {
+      "t": "2027-01-01T23:33:37Z",
+      "kind": "think",
+      "text": "Two existing tests expect the old `/api/feed` shape. I'll update them to include `skipped: 0`, then add a test for the notice, a README note and the progress entry."
+    },
+    {
+      "t": "2027-01-01T23:33:37Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; grep -n 'launches:' src/requestHandler.test.ts; head -8 public/feed.test.ts; grep -n '^#' README.md"
+    },
+    {
+      "t": "2027-01-01T23:33:42Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; sed -i '91s/launches: \\[SCORE\\] }/launches: [SCORE], skipped: 0 }/;101s/launches: \\[\\] }/launches: [], skipped: 0 }\u2026"
+    },
+    {
+      "t": "2027-01-01T23:33:52Z",
+      "kind": "think",
+      "text": "The live feed page now says how many launches weren't scored in the last 10 minutes because scoring was busy, and that missing from the list doesn't mean safe. Before, those skips\u2026"
+    },
+    {
+      "t": "2027-01-01T23:33:54Z",
+      "kind": "done",
+      "text": "Session 293 finished \u00b7 8 steps \u00b7 covered by Claude subscription ($0.22 API value)"
     }
   ],
   "schedule": {
