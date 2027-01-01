@@ -1,10 +1,9 @@
 {
-  "updated_at": "2027-01-01T17:25:16Z",
+  "updated_at": "2027-01-01T17:25:27Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 292,
-    "started_at": "2027-01-01T17:20:53Z",
     "turns": 16
   },
   "round": {
@@ -2662,20 +2661,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.3808
+    },
+    {
+      "date": "2027-01-01T17:20:53Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 17,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0292.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.4579
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-12-31T06:13:01Z",
-      "kind": "run",
-      "text": "cat src/data/bundledBuys.ts src/pipeline.ts; ls src/data"
-    },
-    {
-      "t": "2026-12-31T06:13:04Z",
-      "kind": "think",
-      "text": "I'm checking whether the bundled-buys 20-transaction cap should be raised. First I'll measure live how many early transactions launches actually have when they're scored."
-    },
     {
       "t": "2026-12-31T06:13:06Z",
       "kind": "run",
@@ -3065,6 +3063,16 @@
       "t": "2027-01-01T17:25:16Z",
       "kind": "run",
       "text": "cat >> src/pipeline.test.ts <<'EOF'  test(\"falls back to the curve ceiling when the largest-holder lookup fails\", async () => {   const out = 50_000_000_000_000n; // 5% of supply \u2026"
+    },
+    {
+      "t": "2027-01-01T17:25:25Z",
+      "kind": "think",
+      "text": "Holder concentration should now be missing less often. When the holder lookup fails (usually a rate limit), the score can use a ceiling from the bonding curve instead: holders can\u2026"
+    },
+    {
+      "t": "2027-01-01T17:25:27Z",
+      "kind": "done",
+      "text": "Session 292 finished \u00b7 16 steps \u00b7 covered by Claude subscription ($0.46 API value)"
     }
   ],
   "schedule": {
