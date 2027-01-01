@@ -1,11 +1,11 @@
 {
-  "updated_at": "2027-01-01T06:47:03Z",
+  "updated_at": "2027-01-01T06:47:30Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 291,
     "started_at": "2027-01-01T06:47:03Z",
-    "turns": 0
+    "turns": 11
   },
   "round": {
     "number": null,
@@ -2658,71 +2658,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-30T06:14:29Z",
-      "kind": "run",
-      "text": "cat src/scoringGate.ts src/data/deployer*.ts; sed -n 1,400p src/watcherOnLaunch.ts; cat src/deployerIndex.ts; grep -n -i 'rpc\\|pace\\|2s\\|rate' README.md | head -80"
-    },
-    {
-      "t": "2026-12-30T06:14:30Z",
-      "kind": "run",
-      "text": "cat src/pipeline.ts; cat src/server.ts"
-    },
-    {
-      "t": "2026-12-30T06:14:31Z",
-      "kind": "run",
-      "text": "cat src/rpc.ts src/config.ts; cat src/data/bundledBuys.ts"
-    },
-    {
-      "t": "2026-12-30T06:14:31Z",
-      "kind": "run",
-      "text": "sed -n 660,770p README.md"
-    },
-    {
-      "t": "2026-12-30T06:14:40Z",
-      "kind": "run",
-      "text": "mkdir -p /tmp/rrprobe && cat > /tmp/rrprobe/p.mjs <<'EOF' const D=\"https://solana-rpc.publicnode.com\", O=\"https://api.mainnet-beta.solana.com\"; const sleep=ms=>new Promise(r=>setT\u2026"
-    },
-    {
-      "t": "2026-12-30T06:15:51Z",
-      "kind": "think",
-      "text": "No 429s in 90 calls, up to 10 per second. All six signatures I compared were under a day old, though. Deployer history and funding lookups can reach much further back, so I'll tes\u2026"
-    },
-    {
-      "t": "2026-12-30T06:15:54Z",
-      "kind": "run",
-      "text": "cd /tmp/rrprobe && python3 - <<'EOF' s=open('p.mjs').read() s=s[:s.index('const sigs=')] s+='''const slot=(await call(O,\"getSlot\",[])).result; for(const days of [1,3,10,30,100,400\u2026"
-    },
-    {
-      "t": "2026-12-30T06:17:01Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar && sed -n 100,420p src/rpc.ts"
-    },
-    {
-      "t": "2026-12-30T06:17:17Z",
-      "kind": "run",
-      "text": "cat > src/fallbackRpc.ts <<'EOF' // Sends scoring's getTransaction calls to a faster endpoint first, falling back // to the scoring RPC. The scoring RPC allows only about one getT\u2026"
-    },
-    {
-      "t": "2026-12-30T06:17:25Z",
-      "kind": "think",
-      "text": "265 tests pass. I'll record that in PROGRESS.md now, then do a bounded live run with temporary counters to see how often the fallback is used."
-    },
-    {
-      "t": "2026-12-30T06:17:29Z",
-      "kind": "run",
-      "text": "cat >> ../PROGRESS.md <<'EOF'  ## Session 285 \u2014 2026-12-30  ### Done - Scoring's `getTransaction` calls now try the discovery RPC first and fall   back to the official one (`src/f\u2026"
-    },
-    {
-      "t": "2026-12-30T06:25:03Z",
-      "kind": "run",
-      "text": "python3 - <<'EOF' p='README.md'; s=open(p).read() a=\"`getTransaction` scans. Why split:\" assert a in s s=s.replace(a,\"\"\"`getTransaction` scans, with one exception: scoring's `getT\u2026"
-    },
-    {
-      "t": "2026-12-30T06:25:11Z",
-      "kind": "think",
-      "text": "Rug radar now finishes scoring many more launches: a 7-minute live run put 28 in the feed, compared with 5 in last session's run. That's one run each at different times of day, so\u2026"
-    },
-    {
       "t": "2026-12-30T06:25:13Z",
       "kind": "done",
       "text": "Session 285 finished \u00b7 13 steps \u00b7 covered by Claude subscription ($0.34 API value)"
@@ -3056,6 +2991,71 @@
       "t": "2027-01-01T06:47:03Z",
       "kind": "start",
       "text": "Session 291 started: Rug radar: live launch scoring"
+    },
+    {
+      "t": "2027-01-01T06:47:06Z",
+      "kind": "run",
+      "text": "cat TASK.md PROGRESS.md; ls -la; git log --oneline | head -15"
+    },
+    {
+      "t": "2027-01-01T06:47:08Z",
+      "kind": "run",
+      "text": "cat TASK.md; wc -l PROGRESS.md; tail -c 9000 PROGRESS.md; ls -a . rug-radar rug-radar/src; ls rug-radar/src | wc -l; git log --oneline | head -15"
+    },
+    {
+      "t": "2027-01-01T06:47:09Z",
+      "kind": "run",
+      "text": "cd rug-radar/src; cat pipeline.ts rescore.ts holderRescore.ts scoringGate.ts; grep -n \"test(\\|busy\\|function \" pipeline.test.ts rescore.test.ts | head -60; cat watcherOnLaunch.ts;\u2026"
+    },
+    {
+      "t": "2027-01-01T06:47:11Z",
+      "kind": "run",
+      "text": "cat pipeline.test.ts; cat signals/bundledBuys.ts data/bundledBuys.ts; cat holderRescore.test.ts scorer.ts feed.ts"
+    },
+    {
+      "t": "2027-01-01T06:47:12Z",
+      "kind": "run",
+      "text": "sed -n 58,250p pipeline.test.ts; cat signals/bundledBuys.ts data/bundledBuys.ts"
+    },
+    {
+      "t": "2027-01-01T06:47:13Z",
+      "kind": "run",
+      "text": "cat holderRescore.test.ts scorer.ts feed.ts; cat server.ts; cat data/deployerHistory.ts data/holderConcentration.ts rpc.ts"
+    },
+    {
+      "t": "2027-01-01T06:47:15Z",
+      "kind": "think",
+      "text": "I'm adding the missing test that checks the \"too busy to check\" note gets through the pipeline."
+    },
+    {
+      "t": "2027-01-01T06:47:17Z",
+      "kind": "run",
+      "text": "cat >> pipeline.test.ts <<'EOF'  test(\"carries the too-busy note from bundled-buys onto the score\", async () => {   const rpc = {     ...baseFakeRpc(),     async getSignaturesForA\u2026"
+    },
+    {
+      "t": "2027-01-01T06:47:23Z",
+      "kind": "think",
+      "text": "Test passes. Now I'll look at the bigger open issue: launches being skipped as \"too many pending scores\"."
+    },
+    {
+      "t": "2027-01-01T06:47:24Z",
+      "kind": "run",
+      "text": "cat src/server.ts src/config.ts; cat src/data/deployerHistory.ts src/rpc.ts src/fallbackRpc.ts; grep -n -i \"pending\\|throughput\\|ScoringGate\\|concurren\" README.md; grep -n -i \"Sco\u2026"
+    },
+    {
+      "t": "2027-01-01T06:47:25Z",
+      "kind": "run",
+      "text": "sed -n 30,200p src/server.ts"
+    },
+    {
+      "t": "2027-01-01T06:47:25Z",
+      "kind": "run",
+      "text": "cat src/rpc.ts src/fallbackRpc.ts"
+    },
+    {
+      "t": "2027-01-01T06:47:26Z",
+      "kind": "run",
+      "text": "cat src/data/deployerHistory.ts"
     }
   ],
   "schedule": {
