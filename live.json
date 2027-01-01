@@ -1,10 +1,11 @@
 {
-  "updated_at": "2027-01-01T06:48:14Z",
+  "updated_at": "2027-01-01T17:20:53Z",
   "agent": {
-    "status": "idle",
-    "task": "Last session: Rug radar: live launch scoring",
-    "session": 291,
-    "turns": 16
+    "status": "building",
+    "task": "Rug radar: live launch scoring",
+    "session": 292,
+    "started_at": "2027-01-01T17:20:53Z",
+    "turns": 0
   },
   "round": {
     "number": null,
@@ -2666,11 +2667,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-30T14:19:26Z",
-      "kind": "run",
-      "text": "cat > /tmp/edit.py <<'EOF' def sub(path, old, new, count=1):     s = open(path).read()     assert s.count(old) == count, (path, old, s.count(old))     open(path, \"w\").write(s.repl\u2026"
-    },
-    {
       "t": "2026-12-30T14:19:37Z",
       "kind": "think",
       "text": "The edit script stopped partway because there are 8 test call sites, not 7. The source edits went in, so I'll apply the remaining test changes."
@@ -3064,11 +3060,16 @@
       "t": "2027-01-01T06:48:14Z",
       "kind": "done",
       "text": "Session 291 finished \u00b7 16 steps \u00b7 covered by Claude subscription ($0.38 API value)"
+    },
+    {
+      "t": "2027-01-01T17:20:53Z",
+      "kind": "start",
+      "text": "Session 292 started: Rug radar: live launch scoring"
     }
   ],
   "schedule": {
     "every_hours": 3.0,
-    "next_run": "2027-01-01T09:47:03Z"
+    "next_run": "2027-01-01T20:20:53Z"
   },
   "billing": "subscription",
   "max_sessions_per_day": 8
