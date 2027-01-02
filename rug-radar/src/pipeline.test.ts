@@ -221,3 +221,29 @@ test("falls back to the curve ceiling when the largest-holder lookup fails", asy
   const holder = score.signals.find((s) => s.name === "holder-concentration");
   assert.equal(holder?.score, 5);
 });
+
+test("says why holder-concentration is missing when there is no list and no ceiling", async () => {
+  const real = 793_100_000_000_000n - 412_000_000_000_000n; // 41.2% bought
+  const buf = Buffer.alloc(8 + 5 * 8 + 1 + 32 + 1);
+  buf.writeBigUInt64LE(real + 279_900_000_000_000n, 8); // virtual_token_reserves
+  buf.writeBigUInt64LE(real, 8 + 2 * 8); // real_token_reserves
+  buf.writeBigUInt64LE(1_000_000_000_000_000n, 8 + 4 * 8); // token_total_supply
+  const rpc = {
+    ...baseFakeRpc(),
+    async getAccountInfo() {
+      const account = await baseFakeRpc().getAccountInfo();
+      return { ...account, data: [buf.toString("base64"), "base64"] as [string, string] };
+    },
+    async getTokenLargestAccounts(): Promise<never> {
+      throw new Error("429");
+    },
+  };
+
+  const score = await scoreLaunch(rpc, LAUNCH);
+
+  assert.equal(score.signals.find((s) => s.name === "holder-concentration"), undefined);
+  assert.equal(
+    score.notes?.["holder-concentration"],
+    "holder list unavailable; 41.2% of supply had left the bonding curve when scored",
+  );
+});

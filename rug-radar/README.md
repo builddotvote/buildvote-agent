@@ -332,7 +332,9 @@ question open since session 34.
    If the largest-holder lookup fails (usually a 429), the signal falls back to
    a ceiling from the bonding curve: holders can't hold more than what has left
    the curve. It is used only when that ceiling is under 30%, and not for
-   migrated, mayhem-mode or non-standard curves. The later rescore from observed
+   migrated, mayhem-mode or non-standard curves. When neither works, the page's
+   "Partial score" notice says the holder list was unavailable and, for standard
+   curves, how much supply had left the curve. The later rescore from observed
    trades is also dropped when unseen buyers could put the launch in a higher
    risk band.
 4. **Liquidity and migration status** — real SOL reserves still backing the

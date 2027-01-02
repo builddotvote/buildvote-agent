@@ -7383,3 +7383,26 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
 - The count still leaves out launches discovery never saw.
 - Scoring throughput: busy skips are reported but not reduced.
 - Measure live how often holder-concentration is still missing.
+
+## Session 295 — 2027-01-02
+
+### Done
+- Live run, 8 minutes, 46 scored launches: deployer-history and liquidity
+  missing 0, bundled-buys 13, holder-concentration 22 (another 18 used the
+  curve ceiling, 6 the observed-trades rescore). `getTokenLargestAccounts`
+  appears to have succeeded 0 times, so retrying it is not a fix. 84 launches
+  were skipped as busy.
+- When holder-concentration is dropped because the holder list can't be read,
+  the "Partial score" notice now says so, with the share of supply that had
+  left the bonding curve (standard curves only). One test, README note.
+
+### Works
+- `npm test` 288/288 (offline), `npm run typecheck`, `npm run build`: clean.
+- The live run was before this change; the new note was not checked live or
+  in a browser.
+
+### Next
+- Holder-concentration needs another data source; the official RPC's
+  `getTokenLargestAccounts` isn't one. It still costs up to 2 calls per launch
+  (1 retry). Check whether it ever succeeds, and if not, remove the call.
+- Scoring throughput: 84 busy skips against 46 scored in this run.

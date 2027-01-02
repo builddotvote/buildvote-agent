@@ -53,6 +53,14 @@ export function scoreHolderConcentrationCeiling(curve: BondingCurveAccount): Sig
   };
 }
 
+// Shown on the page when there is no holder signal at all.
+export function holderListMissingNote(curve: BondingCurveAccount | undefined): string {
+  const out = curve ? tokensOutOfCurve(curve) : null;
+  if (!curve || out === null) return "holder list unavailable";
+  const share = Number(out) / Number(curve.tokenTotalSupply);
+  return `holder list unavailable; ${(share * 100).toFixed(1)}% of supply had left the bonding curve when scored`;
+}
+
 // For a holder list built from observed trades, which may have missed buyers.
 // Worst case, one unseen wallet holds everything not accounted for. Returns
 // null if that could put the launch in a higher risk band than what was seen.
