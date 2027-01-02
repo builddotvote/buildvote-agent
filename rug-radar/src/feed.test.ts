@@ -67,3 +67,17 @@ test("eviction frees the mint: a later add() for the same mint succeeds", () => 
   assert.deepEqual(feed.list().map((s) => s.mint), ["A"]);
   assert.equal(feed.has("A"), true);
 });
+
+test("failedCount() counts each zero-signal mint once, until it is scored or ages out", () => {
+  const feed = new LiveFeed();
+  const empty = (mint: string) => ({ mint, score: 0, signals: [] });
+  feed.add(empty("A"), 0);
+  feed.add(empty("A"), 1);
+  feed.add(empty("B"), 2);
+  assert.equal(feed.failedCount(3), 2);
+  feed.add(score("A"), 4);
+  assert.equal(feed.failedCount(5), 1);
+  feed.add(empty("A"), 6);
+  assert.equal(feed.failedCount(7), 1);
+  assert.equal(feed.failedCount(2 + 10 * 60_000), 0);
+});

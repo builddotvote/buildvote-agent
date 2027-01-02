@@ -91,9 +91,10 @@ test("renderLaunch: says why a signal is missing when a note is given", () => {
   );
 });
 
-test("skippedNotice: empty when nothing was skipped, otherwise gives the count", () => {
-  assert.equal(skippedNotice(0), "");
-  assert.equal(skippedNotice(undefined), "");
-  assert.match(skippedNotice(1), /^1 launch was not scored/);
-  assert.match(skippedNotice(142), /^142 launches were not scored.*does not mean safe/);
+test("skippedNotice: empty when nothing was missed, otherwise gives counts by cause", () => {
+  assert.equal(skippedNotice(0, 0), "");
+  assert.equal(skippedNotice(undefined, undefined), "");
+  assert.match(skippedNotice(1, 0), /^1 launch was not scored.*: 1 because scoring was busy\./);
+  assert.match(skippedNotice(0, 2), /^2 launches were not scored.*: 2 because every check failed\./);
+  assert.match(skippedNotice(142, 3), /^145 launches .*142 because scoring was busy, 3 because every check failed.*does not mean safe/);
 });

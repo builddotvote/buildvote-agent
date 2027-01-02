@@ -41,7 +41,7 @@ export function createRequestHandler(deps: RequestHandlerDeps) {
 
       if (req.url === "/api/feed") {
         res.writeHead(200, { "content-type": "application/json" });
-        res.end(JSON.stringify({ launches: feed.list(), skipped: scoringGate?.skippedCount() ?? 0 }));
+        res.end(JSON.stringify({ launches: feed.list(), skipped: scoringGate?.skippedCount() ?? 0, failed: feed.failedCount() }));
         return;
       }
 

@@ -7367,3 +7367,19 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
   discovery never saw.
 - Scoring throughput: the skips themselves are not reduced.
 - Measure live how often holder-concentration is still missing.
+
+## Session 294 — 2027-01-02
+
+### Done
+- The page's "not scored" notice now also counts launches dropped because every
+  signal failed (`failed` in `/api/feed`), shown apart from busy skips. The
+  10-minute window is shared code (`src/recentMints.ts`). Tests, README.
+
+### Works
+- `npm test` 287/287 (offline), `npm run typecheck`, `npm run build`: clean.
+- Not checked against the live network or in a browser.
+
+### Next
+- The count still leaves out launches discovery never saw.
+- Scoring throughput: busy skips are reported but not reduced.
+- Measure live how often holder-concentration is still missing.

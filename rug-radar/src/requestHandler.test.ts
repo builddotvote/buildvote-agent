@@ -88,7 +88,7 @@ test("createRequestHandler: GET /api/feed returns the feed as JSON", async () =>
 
   assert.equal(calls.status, 200);
   assert.equal(calls.headers?.["content-type"], "application/json");
-  assert.deepEqual(JSON.parse(calls.body ?? "{}"), { launches: [SCORE], skipped: 0 });
+  assert.deepEqual(JSON.parse(calls.body ?? "{}"), { launches: [SCORE], skipped: 0, failed: 0 });
 });
 
 test("createRequestHandler: GET /api/feed on an empty feed returns an empty list", async () => {
@@ -98,7 +98,7 @@ test("createRequestHandler: GET /api/feed on an empty feed returns an empty list
 
   await handle(fakeReq("/api/feed"), res);
 
-  assert.deepEqual(JSON.parse(calls.body ?? "{}"), { launches: [], skipped: 0 });
+  assert.deepEqual(JSON.parse(calls.body ?? "{}"), { launches: [], skipped: 0, failed: 0 });
 });
 
 test("createRequestHandler: a readIndexHtml rejection returns a 500 instead of throwing", async () => {
@@ -158,5 +158,18 @@ test("createRequestHandler: GET /api/feed reports launches skipped while scoring
 
   await handle(fakeReq("/api/feed"), res);
 
-  assert.deepEqual(JSON.parse(calls.body ?? ""), { launches: [], skipped: 1 });
+  assert.deepEqual(JSON.parse(calls.body ?? ""), { launches: [], skipped: 1, failed: 0 });
+});
+
+test("createRequestHandler: GET /api/feed reports launches where every signal failed", async () => {
+  const feed = new LiveFeed();
+  feed.add({ mint: "A", score: 0, signals: [] });
+  const handle = createRequestHandler({
+    feed,
+    readIndexHtml: async () => "",
+    readFeedJs: async () => "",
+  });
+  const { res, calls } = fakeRes();
+  await handle({ url: "/api/feed" } as IncomingMessage, res);
+  assert.deepEqual(JSON.parse(calls.body ?? ""), { launches: [], skipped: 0, failed: 1 });
 });

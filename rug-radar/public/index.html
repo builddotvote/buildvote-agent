@@ -34,7 +34,7 @@
         try {
           const res = await fetch("/api/feed");
           const data = await res.json();
-          document.getElementById("skipped").textContent = skippedNotice(data.skipped);
+          document.getElementById("skipped").textContent = skippedNotice(data.skipped, data.failed);
           feedEl.innerHTML = data.launches.length
             ? data.launches.map(renderLaunch).join("")
             : "No launches scored yet.";

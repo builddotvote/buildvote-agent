@@ -721,8 +721,9 @@ that never drained). See "Known limitations" below for what this does and
 doesn't fix.
 
 The page says how many launches were not scored in the last 10 minutes because
-all scoring slots were busy (`skipped` in `/api/feed`). It does not count
-launches that discovery never saw, or ones dropped because every signal failed.
+all scoring slots were busy (`skipped` in `/api/feed`), and how many were
+dropped because every signal failed (`failed`). It does not count launches that
+discovery never saw.
 
 ### Known limitations
 

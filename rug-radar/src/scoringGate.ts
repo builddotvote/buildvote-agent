@@ -5,13 +5,13 @@
 // all contending for the scoring client's maxConcurrent:2 HTTP slots, and
 // none completed within a 100s window). The live feed already tolerates a
 // missed launch, so dropping is a safe failure mode here.
-export const SKIPPED_WINDOW_MS = 10 * 60_000;
+import { RecentMints } from "./recentMints.js";
+
+export { RECENT_WINDOW_MS as SKIPPED_WINDOW_MS } from "./recentMints.js";
 
 export class ScoringGate {
   private inFlight = 0;
-  // mint -> when it was last turned away, oldest first. Kept by mint so both
-  // discovery paths seeing the same launch count it once.
-  private readonly skipped = new Map<string, number>();
+  private readonly skipped = new RecentMints();
 
   constructor(private readonly maxConcurrent: number) {}
 
@@ -20,11 +20,7 @@ export class ScoringGate {
   // Every true result must be paired with a later release() call.
   tryAcquire(mint?: string, now: number = Date.now()): boolean {
     if (this.inFlight >= this.maxConcurrent) {
-      if (mint !== undefined) {
-        this.prune(now);
-        this.skipped.delete(mint);
-        this.skipped.set(mint, now);
-      }
+      if (mint !== undefined) this.skipped.add(mint, now);
       return false;
     }
     if (mint !== undefined) this.skipped.delete(mint);
@@ -38,14 +34,6 @@ export class ScoringGate {
 
   // Launches turned away in the last SKIPPED_WINDOW_MS and not scored since.
   skippedCount(now: number = Date.now()): number {
-    this.prune(now);
-    return this.skipped.size;
-  }
-
-  private prune(now: number): void {
-    for (const [mint, at] of this.skipped) {
-      if (now - at < SKIPPED_WINDOW_MS) break;
-      this.skipped.delete(mint);
-    }
+    return this.skipped.count(now);
   }
 }

@@ -33,10 +33,14 @@ function renderScore(launch) {
 
 // The feed only lists launches that were scored. Says how many were not, so
 // it doesn't read as every new launch.
-export function skippedNotice(skipped) {
-  if (!skipped) return "";
-  const what = skipped === 1 ? "1 launch was" : `${skipped} launches were`;
-  return `${what} not scored in the last 10 minutes because scoring was busy. Missing from this list does not mean safe.`;
+export function skippedNotice(skipped, failed) {
+  const parts = [];
+  if (skipped) parts.push(`${skipped} because scoring was busy`);
+  if (failed) parts.push(`${failed} because every check failed`);
+  if (parts.length === 0) return "";
+  const total = (skipped || 0) + (failed || 0);
+  const what = total === 1 ? "1 launch was" : `${total} launches were`;
+  return `${what} not scored in the last 10 minutes: ${parts.join(", ")}. Missing from this list does not mean safe.`;
 }
 
 export function renderLaunch(launch) {
