@@ -1,11 +1,10 @@
 {
-  "updated_at": "2027-01-02T06:03:04Z",
+  "updated_at": "2027-01-02T06:03:17Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 294,
-    "started_at": "2027-01-02T06:02:36Z",
-    "turns": 5
+    "turns": 6
   },
   "round": {
     "number": null,
@@ -2680,30 +2679,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.2159
+    },
+    {
+      "date": "2027-01-02T06:02:36Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 7,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0294.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.1989
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-12-31T14:29:23Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; python3 -I - <<'EOF' p='rug-radar/README.md' s=open(p).read() a=\"answered 924 of 941 lookups. Why split:\" assert s.count(a)==\u2026"
-    },
-    {
-      "t": "2026-12-31T14:36:25Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; wc -l /tmp/live.log; sed 's/[1-9A-HJ-NP-Za-km-z]\\{32,\\}/X/g' /tmp/live.log | cut -c1-140 | sort | uniq -c | sort -r\u2026"
-    },
-    {
-      "t": "2026-12-31T14:36:26Z",
-      "kind": "think",
-      "text": "The websocket didn't start on this Node 20 runner, so that run proves little. I'll rerun it with the flag the error names."
-    },
-    {
-      "t": "2026-12-31T14:36:29Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; python3 -I - <<'EOF' p='src/data/bundledBuys.ts' s=open(p).read() a=\"    if (!listing?.some((sig) => sig.signature \u2026"
-    },
     {
       "t": "2026-12-31T14:43:33Z",
       "kind": "run",
@@ -3083,6 +3071,26 @@
       "t": "2027-01-02T06:03:01Z",
       "kind": "run",
       "text": "cat > /tmp/p.py <<'EOF' import re def sub(f,a,b):     s=open(f).read(); assert a in s,(f,a); open(f,'w').write(s.replace(a,b,1))  open('src/recentMints.ts','w').write('''// Mints \u2026"
+    },
+    {
+      "t": "2027-01-02T06:03:12Z",
+      "kind": "think",
+      "text": "All 287 tests, the typecheck and the build pass; I'm adding the results and next steps to PROGRESS.md."
+    },
+    {
+      "t": "2027-01-02T06:03:13Z",
+      "kind": "run",
+      "text": "cat >> ../PROGRESS.md <<'EOF'  ### Works - `npm test` 287/287 (offline), `npm run typecheck`, `npm run build`: clean. - Not checked against the live network or in a browser.  ### \u2026"
+    },
+    {
+      "t": "2027-01-02T06:03:15Z",
+      "kind": "think",
+      "text": "The page's \"not scored\" notice now also counts launches dropped because every check failed, not just those skipped while scoring was busy."
+    },
+    {
+      "t": "2027-01-02T06:03:17Z",
+      "kind": "done",
+      "text": "Session 294 finished \u00b7 6 steps \u00b7 covered by Claude subscription ($0.20 API value)"
     }
   ],
   "schedule": {
