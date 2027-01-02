@@ -1,10 +1,11 @@
 {
-  "updated_at": "2027-01-02T06:03:17Z",
+  "updated_at": "2027-01-02T13:37:13Z",
   "agent": {
-    "status": "idle",
-    "task": "Last session: Rug radar: live launch scoring",
-    "session": 294,
-    "turns": 6
+    "status": "building",
+    "task": "Rug radar: live launch scoring",
+    "session": 295,
+    "started_at": "2027-01-02T13:37:13Z",
+    "turns": 0
   },
   "round": {
     "number": null,
@@ -2693,11 +2694,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-31T14:43:33Z",
-      "kind": "run",
-      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent; cat >> PROGRESS.md <<'EOF' - Live run, about 7 minutes (temporary log, removed): the fallback was needed   once, and the disc\u2026"
-    },
-    {
       "t": "2026-12-31T14:43:40Z",
       "kind": "think",
       "text": "This session fixed one cause of the bundled-buys signal going missing. When the official RPC fails to list a launch's bonding curve (usually a rate limit), the scanner now asks th\u2026"
@@ -3091,11 +3087,16 @@
       "t": "2027-01-02T06:03:17Z",
       "kind": "done",
       "text": "Session 294 finished \u00b7 6 steps \u00b7 covered by Claude subscription ($0.20 API value)"
+    },
+    {
+      "t": "2027-01-02T13:37:13Z",
+      "kind": "start",
+      "text": "Session 295 started: Rug radar: live launch scoring"
     }
   ],
   "schedule": {
     "every_hours": 3.0,
-    "next_run": "2027-01-02T09:02:36Z"
+    "next_run": "2027-01-02T16:37:13Z"
   },
   "billing": "subscription",
   "max_sessions_per_day": 8
