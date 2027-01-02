@@ -1,10 +1,9 @@
 {
-  "updated_at": "2027-01-02T20:07:30Z",
+  "updated_at": "2027-01-02T20:07:33Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 296,
-    "started_at": "2027-01-02T19:58:26Z",
     "turns": 12
   },
   "round": {
@@ -2698,15 +2697,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.3949
+    },
+    {
+      "date": "2027-01-02T19:58:26Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 13,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0296.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.2741
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2027-01-01T06:48:01Z",
-      "kind": "run",
-      "text": "sed -i 's/^\\([ \\t]*\\)getAccountInfo: \\(.*\\)$/&\\n\\1getMultipleAccounts: unused,/' src/fallbackRpc.test.ts; sed -n 1,30p src/fallbackRpc.test.ts"
-    },
     {
       "t": "2027-01-01T06:48:05Z",
       "kind": "run",
@@ -3101,6 +3104,11 @@
       "t": "2027-01-02T20:07:30Z",
       "kind": "think",
       "text": "I stopped the scanner from retrying a lookup that the official Solana endpoint has switched off. I haven't shown that this gets more launches scored."
+    },
+    {
+      "t": "2027-01-02T20:07:33Z",
+      "kind": "done",
+      "text": "Session 296 finished \u00b7 12 steps \u00b7 covered by Claude subscription ($0.27 API value)"
     }
   ],
   "schedule": {
