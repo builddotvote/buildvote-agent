@@ -7406,3 +7406,25 @@ flagging it here so future sessions trust `logs/` over this file's numbering.
   `getTokenLargestAccounts` isn't one. It still costs up to 2 calls per launch
   (1 retry). Check whether it ever succeeds, and if not, remove the call.
 - Scoring throughput: 84 busy skips against 46 scored in this run.
+
+## Session 296 — 2027-01-02
+
+### Done
+- The official RPC answers `getTokenLargestAccounts` with
+  `x-ratelimit-method-limit: 0` (checked on 3 mints): it is switched off, not
+  busy. On that header the RPC client now fails at once and skips the method
+  for 10 minutes, so it no longer uses up to 2 paced slots per launch. An RPC
+  that supports the method still gets called. One test, README note.
+
+### Works
+- `npm test` 289/289 (offline), `npm run typecheck`, `npm run build`: clean.
+- Live, about 4 minutes each, run one after the other: with the change 9
+  scored, 135 busy skips; without it 6 scored, 185 skips. Too small and noisy
+  to credit the difference to the change. With it, 5 signal failures logged
+  "not available" and no launch failed on a 429 for this method.
+
+### Next
+- Both runs scored far fewer than session 295 (46 in 8 minutes). Cause not
+  found. Time each signal live to see what holds the 3 scoring slots.
+- Holder-concentration still needs another data source (curve ceiling and
+  observed trades are the only fallbacks).

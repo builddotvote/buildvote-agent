@@ -597,3 +597,28 @@ test("safeGetTransaction returns null instead of throwing when getTransaction fa
   const result = await safeGetTransaction(rpc, "sig1");
   assert.equal(result, null);
 });
+
+test("a method the endpoint allows zero of is not retried or called again for a while", async () => {
+  let time = 0;
+  let calls = 0;
+  const client = new SolanaRpcClient(
+    "https://example.test/rpc",
+    (async () => {
+      calls++;
+      return new Response("", { status: 429, headers: { "x-ratelimit-method-limit": "0" } });
+    }) as FetchLike,
+    { now: () => time, sleep: async () => {} },
+  );
+
+  await assert.rejects(client.getTokenLargestAccounts("Mint1"), /not available/);
+  await assert.rejects(client.getTokenLargestAccounts("Mint2"), /not available/);
+  assert.equal(calls, 1);
+
+  // Other methods are still tried.
+  await assert.rejects(client.getTokenSupply("Mint1"), /not available/);
+  assert.equal(calls, 2);
+
+  time = 10 * 60_000;
+  await assert.rejects(client.getTokenLargestAccounts("Mint3"), /not available/);
+  assert.equal(calls, 3);
+});

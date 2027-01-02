@@ -185,6 +185,8 @@ const DEFAULT_MAX_RETRIES = 4;
 const DEFAULT_BASE_DELAY_MS = 300;
 const DEFAULT_MAX_CONCURRENT = 4;
 const DEFAULT_MIN_INTERVAL_MS = 0;
+// How long to stop calling a method the endpoint says it allows zero of.
+const METHOD_BLOCKED_MS = 10 * 60_000;
 
 function defaultSleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -268,6 +270,9 @@ export class SolanaRpcClient {
   private readonly waiters: Array<() => void> = [];
   private readonly pacer: RequestPacer;
   private readonly methodMaxRetries: Record<string, number>;
+  private readonly now: () => number;
+  // Methods answered with a 429 saying their limit is 0, with when to try again.
+  private readonly blockedUntil = new Map<string, number>();
 
   constructor(
     private readonly url: string,
@@ -275,6 +280,7 @@ export class SolanaRpcClient {
     retry: RetryOptions = {},
   ) {
     this.maxRetries = retry.maxRetries ?? DEFAULT_MAX_RETRIES;
+    this.now = retry.now ?? Date.now;
     this.methodMaxRetries = retry.methodMaxRetries ?? {};
     this.baseDelayMs = retry.baseDelayMs ?? DEFAULT_BASE_DELAY_MS;
     this.sleep = retry.sleep ?? defaultSleep;
@@ -335,12 +341,23 @@ export class SolanaRpcClient {
         // see methodIntervalsMs above), which hammers the endpoint again right
         // when it just told us to slow down (observed live: a 2000ms lane's
         // own retries landed 300-600ms apart instead).
+        // No pacing slot or request spent on a method that cannot succeed.
+        if ((this.blockedUntil.get(method) ?? 0) > this.now()) {
+          throw new Error(`RPC method ${method} is not available on this endpoint (limit 0)`);
+        }
         await this.pacer.reserve(method);
         const res = await this.fetchImpl(this.url, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ jsonrpc: "2.0", id: this.nextId++, method, params }),
         });
+
+        // The official endpoint sends this for methods it has switched off
+        // (seen for getTokenLargestAccounts): retrying cannot help.
+        if (res.status === 429 && res.headers.get("x-ratelimit-method-limit") === "0") {
+          this.blockedUntil.set(method, this.now() + METHOD_BLOCKED_MS);
+          throw new Error(`RPC method ${method} is not available on this endpoint (limit 0)`);
+        }
 
         if (res.status === 429 && attempt < maxRetries) {
           await this.sleep(this.baseDelayMs * 2 ** attempt);

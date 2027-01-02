@@ -752,6 +752,11 @@ discovery never saw.
   that balance snapshot when the direct RPC call fails. This recovers the
   signal often, but not always — it depends on enough real trading volume
   arriving before the rescore fires.
+  Update (session 296): the official endpoint answers this method with
+  `x-ratelimit-method-limit: 0`, so it is switched off there. On that reply the
+  client fails the call at once, without retrying, and does not send that
+  method again for 10 minutes (each client learns this separately). An endpoint
+  set with `SOLANA_RPC_URL` that supports the method is unaffected.
 - **`getTransaction` has its own, much slower pacer lane** (`RequestPacer`
   in `src/rpc.ts`, configured in `src/server.ts` as
   `methodIntervalsMs: { getTransaction: 2000 }`) because it 429s heavily at
