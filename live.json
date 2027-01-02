@@ -1,11 +1,11 @@
 {
-  "updated_at": "2027-01-02T19:59:33Z",
+  "updated_at": "2027-01-02T20:00:10Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 296,
     "started_at": "2027-01-02T19:58:26Z",
-    "turns": 9
+    "turns": 10
   },
   "round": {
     "number": null,
@@ -2703,16 +2703,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2027-01-01T06:47:25Z",
-      "kind": "run",
-      "text": "cat src/rpc.ts src/fallbackRpc.ts"
-    },
-    {
-      "t": "2027-01-01T06:47:26Z",
-      "kind": "run",
-      "text": "cat src/data/deployerHistory.ts"
-    },
-    {
       "t": "2027-01-01T06:47:33Z",
       "kind": "run",
       "text": "cat src/deployerIndex.ts; cat src/data/deployerHistory.test.ts; ls src/data curl -s -m 20 -w '\\nHTTP %{http_code}\\n' https://api.mainnet-beta.solana.com -H 'content-type: applicat\u2026"
@@ -3101,6 +3091,16 @@
       "t": "2027-01-02T19:59:30Z",
       "kind": "run",
       "text": "npm ci 2>&1 | tail -2; npm test 2>&1 | grep -E \"^\u2139 (tests|pass|fail)\"; npm run typecheck 2>&1 | tail -3; npm run build 2>&1 | tail -3 python3 -I - <<'EOF' p='README.md' s=open(p).\u2026"
+    },
+    {
+      "t": "2027-01-02T19:59:38Z",
+      "kind": "think",
+      "text": "Tests, typecheck and build pass. Next, a short live run to check the change against the real endpoint."
+    },
+    {
+      "t": "2027-01-02T19:59:40Z",
+      "kind": "run",
+      "text": "PORT=8799 timeout 240 npm start > /tmp/rr.log 2>&1 & sleep 230; curl -s -m 10 localhost:8799/api/feed > /tmp/feed.json; node -e ' const f=require(\"/tmp/feed.json\");const l=f.launc\u2026"
     }
   ],
   "schedule": {
