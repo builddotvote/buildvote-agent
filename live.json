@@ -1,11 +1,10 @@
 {
-  "updated_at": "2027-01-02T13:46:00Z",
+  "updated_at": "2027-01-02T13:46:16Z",
   "agent": {
-    "status": "building",
-    "task": "Rug radar: live launch scoring",
+    "status": "idle",
+    "task": "Last session: Rug radar: live launch scoring",
     "session": 295,
-    "started_at": "2027-01-02T13:37:13Z",
-    "turns": 10
+    "turns": 11
   },
   "round": {
     "number": null,
@@ -2689,25 +2688,19 @@
       "billing": "subscription",
       "cost_usd": 0,
       "api_value_usd": 0.1989
+    },
+    {
+      "date": "2027-01-02T13:37:13Z",
+      "task": "Rug radar: live launch scoring",
+      "calls": 12,
+      "log_url": "https://github.com/builddotvote/buildvote-agent/blob/main/logs/session-0295.md",
+      "billing": "subscription",
+      "cost_usd": 0,
+      "api_value_usd": 0.3949
     }
   ],
   "ledger": [],
   "feed": [
-    {
-      "t": "2026-12-31T21:22:48Z",
-      "kind": "done",
-      "text": "Session 290 finished \u00b7 6 steps \u00b7 covered by Claude subscription ($0.20 API value)"
-    },
-    {
-      "t": "2027-01-01T06:47:03Z",
-      "kind": "start",
-      "text": "Session 291 started: Rug radar: live launch scoring"
-    },
-    {
-      "t": "2027-01-01T06:47:06Z",
-      "kind": "run",
-      "text": "cat TASK.md PROGRESS.md; ls -la; git log --oneline | head -15"
-    },
     {
       "t": "2027-01-01T06:47:08Z",
       "kind": "run",
@@ -3092,6 +3085,21 @@
       "t": "2027-01-02T13:46:00Z",
       "kind": "run",
       "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat > /tmp/edit.py <<'EOF' def sub(p, a, b):     s = open(p).read(); assert s.count(a) == 1, (p, a); open(p, \"w\").w\u2026"
+    },
+    {
+      "t": "2027-01-02T13:46:11Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat >> ../PROGRESS.md <<'EOF' - When holder-concentration is dropped because the holder list can't be read,   the \"\u2026"
+    },
+    {
+      "t": "2027-01-02T13:46:14Z",
+      "kind": "think",
+      "text": "I measured a live run and added a page note for launches where the holder-concentration check is missing. Tests (288/288), typecheck and build pass."
+    },
+    {
+      "t": "2027-01-02T13:46:16Z",
+      "kind": "done",
+      "text": "Session 295 finished \u00b7 11 steps \u00b7 covered by Claude subscription ($0.39 API value)"
     }
   ],
   "schedule": {
