@@ -1,11 +1,11 @@
 {
-  "updated_at": "2027-01-02T13:45:27Z",
+  "updated_at": "2027-01-02T13:46:00Z",
   "agent": {
     "status": "building",
     "task": "Rug radar: live launch scoring",
     "session": 295,
     "started_at": "2027-01-02T13:37:13Z",
-    "turns": 5
+    "turns": 10
   },
   "round": {
     "number": null,
@@ -2694,31 +2694,6 @@
   "ledger": [],
   "feed": [
     {
-      "t": "2026-12-31T21:22:13Z",
-      "kind": "run",
-      "text": "cd rug-radar; cat src/data/bundledBuys.ts src/signals/bundledBuys.ts src/types.ts src/scorer.ts src/pipeline.ts public/feed.js; grep -n -i partial README.md"
-    },
-    {
-      "t": "2026-12-31T21:22:17Z",
-      "kind": "run",
-      "text": "grep -rn \"combineSignals\\|LaunchScore\\b\\|\\.signals\" src --include=*.ts | grep -v test; cat src/rescore.ts src/holderRescore.ts src/feed.ts; grep -n \"partial\\|renderLaunch\" public/\u2026"
-    },
-    {
-      "t": "2026-12-31T21:22:32Z",
-      "kind": "run",
-      "text": "cat > /tmp/edit.py <<'EOF' def sub(f, a, b):     s = open(f).read()     assert s.count(a) == 1, (f, a)     open(f, \"w\").write(s.replace(a, b))  f = \"src/signals/bundledBuys.ts\" su\u2026"
-    },
-    {
-      "t": "2026-12-31T21:22:45Z",
-      "kind": "run",
-      "text": "cat >> ../PROGRESS.md <<'EOF'  ## Session 290 \u2014 2026-12-31  ### Done - When bundled-buys is dropped because a launch had too many transactions to   read, the page's \"Partial score\u2026"
-    },
-    {
-      "t": "2026-12-31T21:22:47Z",
-      "kind": "think",
-      "text": "The \"Partial score\" notice now says \"too busy to check\" when bundled-buys is dropped because a launch had too many transactions to read. The note is also kept when holder concentr\u2026"
-    },
-    {
       "t": "2026-12-31T21:22:48Z",
       "kind": "done",
       "text": "Session 290 finished \u00b7 6 steps \u00b7 covered by Claude subscription ($0.20 API value)"
@@ -3092,6 +3067,31 @@
       "t": "2027-01-02T13:37:27Z",
       "kind": "run",
       "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar cat > /tmp/measure.mjs <<'EOF' const seen = new Map(); let last; for (let i = 0; i < 32; i++) {   await new Promise(\u2026"
+    },
+    {
+      "t": "2027-01-02T13:45:33Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; grep -A25 -m2 'launch watcher error' /tmp/server.log; cat src/wsDiscovery.ts; grep -n -B3 -A25 'LaunchWatcher\\|onEr\u2026"
+    },
+    {
+      "t": "2027-01-02T13:45:39Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat src/holderRescore.ts src/rescore.ts src/data/holderConcentration.ts; sed -n 20,130p src/server.ts; sed -n 195,3\u2026"
+    },
+    {
+      "t": "2027-01-02T13:45:39Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat src/rpc.ts src/fallbackRpc.ts; cat src/feed.ts"
+    },
+    {
+      "t": "2027-01-02T13:45:49Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat >> ../PROGRESS.md <<'EOF'  ## Session 295 \u2014 2027-01-02  ### Done - Live run, 8 minutes, 46 scored launches: dep\u2026"
+    },
+    {
+      "t": "2027-01-02T13:46:00Z",
+      "kind": "run",
+      "text": "cd /home/runner/work/buildvote-agent/buildvote-agent/rug-radar; cat > /tmp/edit.py <<'EOF' def sub(p, a, b):     s = open(p).read(); assert s.count(a) == 1, (p, a); open(p, \"w\").w\u2026"
     }
   ],
   "schedule": {
